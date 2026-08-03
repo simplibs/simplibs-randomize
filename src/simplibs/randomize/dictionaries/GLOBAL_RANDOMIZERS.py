@@ -1,0 +1,13 @@
+from collections import ChainMap
+# Outers
+from ..randomizers import ALL_DEFAULT
+# Inners
+from .USER_RANDOMIZERS import USER_RANDOMIZERS
+from .SUBCLASSES_RANDOMIZERS import SUBCLASSES_RANDOMIZERS
+
+
+GLOBAL_RANDOMIZERS = ChainMap(
+    USER_RANDOMIZERS,
+    SUBCLASSES_RANDOMIZERS,
+    ALL_DEFAULT,
+)
