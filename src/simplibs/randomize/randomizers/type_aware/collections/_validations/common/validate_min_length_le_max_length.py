@@ -35,3 +35,19 @@ def validate_min_length_le_max_length(
         context=f"Validation of length range in {func_name}().",
         exception=ValueError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_min_length_le_max_length Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Range Comparison Validation Utility (Shared).
+- Purpose: Enforces that `min_length <= max_length` across collection randomizers.
+- Role in Architecture: Guards against inverted collection length boundaries using context-aware dynamic code examples.
+
+## Execution Flow & Architecture
+
+1. **Comparison Check:** Verifies if `min_length <= max_length`. Returns silently if valid.
+2. **Contextual Example Lookup:** Resolves a matching usage example based on the calling function name from the `EXAMPLES` dictionary.
+3. **Structured Raising:** If `min_length > max_length`, raises a `RandomizeError` wrapping a `ValueError` with clear correction steps and code examples.
+"""

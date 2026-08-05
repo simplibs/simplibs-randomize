@@ -22,3 +22,18 @@ def validate_max_length_is_non_negative(
         context="Validation of 'max_length' parameter bounds in randomize_str().",
         exception=ValueError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_max_length_is_non_negative Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Range Validation Utility.
+- Purpose: Enforces that `max_length` is non-negative (`>= 0`) in `randomize_str()`.
+- Role in Architecture: Guards string length upper bounds against negative values.
+
+## Execution Flow & Architecture
+
+1. **Range Check:** Verifies if `max_length >= 0`. Returns silently if valid.
+2. **Structured Raising:** If negative, raises a `RandomizeError` wrapping a `ValueError` with clear correction steps.
+"""

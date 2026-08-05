@@ -24,3 +24,18 @@ def validate_min_hour_le_max_hour(
         context="Validation of hour boundaries in randomize_time().",
         exception=ValueError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_min_hour_le_max_hour Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Interval Validation Utility.
+- Purpose: Enforces that `min_hour` does not exceed `max_hour` (`min_hour <= max_hour`) in `randomize_time()`.
+- Role in Architecture: Guards time generation against inverted or overlapping invalid hour intervals.
+
+## Execution Flow & Architecture
+
+1. **Interval Check:** Verifies if `min_hour <= max_hour`. Returns silently if valid.
+2. **Structured Raising:** If `min_hour` is greater than `max_hour`, raises a `RandomizeError` wrapping a `ValueError` with clear correction steps.
+"""

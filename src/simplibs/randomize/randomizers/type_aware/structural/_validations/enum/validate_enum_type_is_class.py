@@ -24,3 +24,18 @@ def validate_enum_type_is_class(
         context="Validation of enum_type class requirement in randomize_enum().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_enum_type_is_class Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Class Type Validation Utility.
+- Purpose: Enforces that `enum_type` is strictly a Python class (type) in `randomize_enum()`.
+- Role in Architecture: Guards enum generation configurations against passing enum instances or invalid objects instead of classes.
+
+## Execution Flow & Architecture
+
+1. **Class Check:** Uses `isinstance(enum_type, type)` to evaluate compliance. Returns silently if valid.
+2. **Structured Raising:** If not a class, raises a `RandomizeError` wrapping a `TypeError` with precise usage examples.
+"""

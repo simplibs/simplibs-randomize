@@ -25,3 +25,18 @@ def validate_directory_is_str_or_path(
         context="Validation of 'directory' parameter type in randomize_path().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_directory_is_str_or_path Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Type Validation Utility.
+- Purpose: Enforces that `directory` is either a Python `str` or a `pathlib.Path` instance in `randomize_path()`.
+- Role in Architecture: Guards path generation configurations against invalid directory container types.
+
+## Execution Flow & Architecture
+
+1. **Type Check:** Uses strict checks `type(directory) is str or isinstance(directory, Path)` to evaluate compliance. Returns if correct.
+2. **Structured Raising:** If the type check fails, raises a `RandomizeError` wrapping a `TypeError` with precise usage examples.
+"""

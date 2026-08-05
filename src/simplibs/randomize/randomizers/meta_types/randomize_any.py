@@ -10,17 +10,22 @@ def randomize_any(
     *choices: Any,
     validate: bool = True
 ) -> Any:
-    """Vygeneruje náhodnou hodnotu pro typ Any z vybraných candidate typů.
+    """
+    Generates a random value for the Any meta-type from candidate types or values.
 
-    Pokud nejsou zadány žádné candidate typy, použije se jako výchozí typ `str`.
+    If no choices are provided, defaults to generating a string value.
 
-    Args:
-        *choices: Kandidátní datové typy, ze kterých se má náhodně vybírat.
-        validate: Zda se má provést validace přítomnosti typů v globálním registru.
-            Při předávání lokálních typů/instancí nastavte na False.
+    Parameters:
+        *choices (Any):
+            Candidate data types or values to randomly choose from.
+        validate (bool, optional):
+            Whether to validate the presence of provided types within the global
+            registry. Set to False when supplying local non-registered types
+            or specific instances. Defaults to True.
 
     Returns:
-        Vygenerovaná náhodná hodnota na základě jednoho z vybraných typů.
+        Any:
+            Randomly generated value based on one of the selected choices.
     """
 
     # 1. Validation
@@ -35,3 +40,35 @@ def randomize_any(
 
     # 4. Calculation
     return randomize()
+
+
+_DESIGN_NOTES = """
+# randomize_any
+
+## Conceptual Overview
+- Type: `typing.Any` (Meta-type Fallback).
+- Purpose: Serves as a dynamic fallback randomizer when type constraints are unconstrained 
+  or specified as `Any`.
+- Use Case: Used inside collection randomizers (e.g., heterogeneous lists or dictionaries), 
+  untyped data mocking, and dynamic payloads.
+
+## Purpose & Architecture
+`randomize_any` is a meta-type randomizer that resolves generic `Any` types into concrete 
+values by randomly selecting candidate types/keys and dispatching them to `get_randomizer`.
+
+## Design & Implementation Details
+- Default Behavior: When `choices` is empty, defaults to selecting `str` as the target type.
+- Choice Engine: Uses `random.choice` to pick a candidate type from `choices`.
+- Dispatch Mechanism: Looks up the selected type's registered generator function via 
+  `get_randomizer` and invokes it with default arguments.
+- Local vs. Global Validation: The `validate` flag controls whether candidate types are 
+  checked against registered global randomizers. Setting `validate=False` allows callers 
+  to pass custom, local, or unregistered types handled outside the global registry 
+  (e.g., via `LocalRandomizers`).
+
+## Default Values & Edge Cases
+- Default: `choices = ()` (falls back to `str`), `validate = True`.
+- Empty Choices: Always generates a random `str`.
+- Custom Local Types: Passing unregistered types with `validate=True` will trigger 
+  validation errors. Pass `validate=False` when working with custom type contexts.
+"""

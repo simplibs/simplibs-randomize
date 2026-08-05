@@ -25,3 +25,18 @@ def validate_end_is_date(
         context="Validation of 'end' parameter type in randomize_date().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_end_is_date Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Type Validation Utility.
+- Purpose: Enforces that `end` is strictly a Python `datetime.date` type in `randomize_date()`.
+- Role in Architecture: Guards date range generation configurations against non-date upper bounds.
+
+## Execution Flow & Architecture
+
+1. **Type Check:** Uses strict `type(end) is date` to evaluate compliance. Returns if correct.
+2. **Structured Raising:** If the type check fails, raises a `RandomizeError` wrapping a `TypeError` with precise usage examples.
+"""

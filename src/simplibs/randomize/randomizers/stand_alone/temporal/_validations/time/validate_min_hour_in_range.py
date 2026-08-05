@@ -22,3 +22,18 @@ def validate_min_hour_in_range(
         context="Validation of 'min_hour' boundaries in randomize_time().",
         exception=ValueError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_min_hour_in_range Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Range Validation Utility.
+- Purpose: Enforces that `min_hour` falls within the valid 24-hour range (`0–23`) in `randomize_time()`.
+- Role in Architecture: Guards time generation configurations against hours below the standard day cycle.
+
+## Execution Flow & Architecture
+
+1. **Range Check:** Verifies if `0 <= min_hour <= 23`. Returns silently if valid.
+2. **Structured Raising:** If out of bounds, raises a `RandomizeError` wrapping a `ValueError` with clear correction steps.
+"""

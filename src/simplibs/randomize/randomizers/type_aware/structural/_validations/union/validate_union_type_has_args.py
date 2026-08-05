@@ -24,3 +24,18 @@ def validate_union_type_has_args(
         context="Validation of union_type argument count in randomize_union().",
         exception=ValueError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_union_type_has_args Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Argument Count Validation Utility.
+- Purpose: Enforces that a parameterized `Union` type hint contains at least one type argument in `randomize_union()`.
+- Role in Architecture: Guards union generation configurations against empty or unparameterized union annotations.
+
+## Execution Flow & Architecture
+
+1. **Argument Count Check:** Uses `len(get_args(union_type)) >= 1` to evaluate compliance. Returns silently if valid.
+2. **Structured Raising:** If no arguments are provided, raises a `RandomizeError` wrapping a `ValueError` with precise usage examples.
+"""

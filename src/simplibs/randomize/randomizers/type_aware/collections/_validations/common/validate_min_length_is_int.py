@@ -35,3 +35,19 @@ def validate_min_length_is_int(
         context=f"Validation of 'min_length' parameter type in {func_name}().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_min_length_is_int Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Type Validation Utility (Shared).
+- Purpose: Enforces that `min_length` is strictly a Python `int` type across collection randomizers (`randomize_dict`, `randomize_list`, `randomize_set`, `randomize_tuple`).
+- Role in Architecture: Guards collection length configurations against non-integer minimum length bounds using context-aware dynamic code examples.
+
+## Execution Flow & Architecture
+
+1. **Type Check:** Uses strict `type(min_length) is int` to evaluate compliance. Returns if correct.
+2. **Contextual Example Lookup:** Resolves a matching usage example based on the calling function name from the `EXAMPLES` dictionary.
+3. **Structured Raising:** If the type check fails, raises a `RandomizeError` wrapping a `TypeError` with precise usage instructions.
+"""

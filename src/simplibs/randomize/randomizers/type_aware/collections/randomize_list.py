@@ -2,7 +2,7 @@ import random
 from typing import Any, get_origin, get_args
 # Outers
 from ....get_randomizer import get_randomizer
-from ....tools.value_type_name import value_type_name
+from ....tools.decorator import value_type_name
 # Inners
 from ._validations.list import (
     validate_list_type_origin,
@@ -25,15 +25,23 @@ def randomize_list(
     max_length: int = 5,
 ) -> list[Any]:
     """
-    Generate a random list based on a parameterized list type.
+    Generates a random list based on a parameterized list type hint.
 
-    Args:
-        list_type: Optional list type definition.
-        min_length: Minimum number of items.
-        max_length: Maximum number of items.
+    Parameters:
+        list_type (Any, optional):
+            Parameterized list type hint (e.g., list[int] or list[str]).
+            If bare list is passed, defaults to list[str].
+            Defaults to list.
+        min_length (int, optional):
+            Minimum allowable number of items in the generated list.
+            Defaults to 1.
+        max_length (int, optional):
+            Maximum allowable number of items in the generated list.
+            Defaults to 5.
 
     Returns:
-        List with randomly generated items.
+        list[Any]:
+            List populated with randomly generated items matching the specified type.
     """
 
     # 1. Doplnění defaultu
@@ -72,3 +80,33 @@ def randomize_list(
         item_randomize()
         for _ in range(length)
     ]
+
+
+_DESIGN_NOTES = """
+# randomize_list
+
+## Conceptual Overview
+- Type: `list[T]` (Homogeneous Variable-Length List).
+- Purpose: Represents a mutable ordered sequence of elements conforming to a given type hint.
+- Use Case: Used for generating collections of mock entities, bulk payloads, 
+  database record batches, and series of dynamic inputs.
+
+## Purpose & Architecture
+`randomize_list` is a type-aware collective randomizer decorated with `@value_type_name("list_type")`. 
+It inspects generic list type hints, extracts the element type, obtains the corresponding 
+randomizer via `get_randomizer`, and builds a Python `list`.
+
+## Design & Implementation Details
+- Decorator Integration: Decorated with `@value_type_name("list_type")`, allowing `randomize()` 
+  to inject `value_type` into `list_type` automatically.
+- Default Type Fallback: If bare `list` is provided, automatically defaults to `list[str]`.
+- Fast-path Validation: Ensures `_list_type` has `list` origin with exactly 1 type argument, 
+  and validates that length bounds are non-negative integers satisfying `min_length <= max_length`.
+- Dynamic Resolution: Unpacks `(item_type,) = get_args(_list_type)`, retrieves the randomizer 
+  function using `get_randomizer(item_type)`, and generates elements via list comprehension.
+
+## Default Values & Edge Cases
+- Default: `list_type = list` (resolved to `list[str]`), `min_length = 1`, `max_length = 5`.
+- Zero Length (`min_length = 0`, `max_length = 0`): Returns an empty list `[]`.
+- Unparameterized Type Hint: Unparameterized `list` cleanly defaults to `list[str]`.
+"""

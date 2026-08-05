@@ -6,7 +6,7 @@ from ....exceptions import RandomizeError
 def validate_key_is_none(
     key: Any,
 ) -> None:
-    """Vyvolá výjimku oznamující, že klíč vkládaný do registru randomizérů nesmí být None."""
+    """Raises an exception indicating that the registration key inserted into the randomizer registry cannot be None."""
 
     if key is None:
 
@@ -23,3 +23,18 @@ def validate_key_is_none(
             context="Validation of dictionary key registration in RandomizerBase.",
             exception=ValueError,
         )
+
+
+_DESIGN_NOTES = """
+# validate_key_is_none Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Validation Utility.
+- Purpose: Enforces that registration keys within `RandomizerBase` dictionaries are never `None`.
+- Role in Architecture: Guards the registry insertion pipeline against ambiguous `None` keys that would break lookup mechanisms.
+
+## Execution Flow & Architecture
+
+1. **Conditional Check:** Evaluates whether the incoming `key` is `None`.
+2. **Structured Raising:** If `None`, instantiates and raises a comprehensive `RandomizeError` wrapping a `ValueError` with clear usage guidelines.
+"""

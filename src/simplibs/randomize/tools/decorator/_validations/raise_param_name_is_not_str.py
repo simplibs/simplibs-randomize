@@ -7,7 +7,7 @@ def raise_param_name_is_not_str(
     param_name: Any,
     func: Callable[..., Any],
 ) -> None:
-    """Vyvolá výjimku oznamující, že param_name předaný do dekorátoru není typu str."""
+    """Raises an exception indicating that param_name passed to the decorator is not of type str."""
 
     func_name = getattr(func, "__name__", str(func))
 
@@ -24,3 +24,18 @@ def raise_param_name_is_not_str(
         context=f"Validation of '@value_type_name' parameter in decorator above {func_name}().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# raise_param_name_is_not_str Exception Helper
+
+## Conceptual Overview
+- Type: Exception Raising Utility.
+- Purpose: Validates that the parameter name passed to the `@value_type_name` decorator factory is a valid string.
+- Role in Architecture: Guards metadata attachment against invalid non-string identifiers that would break subsequent attribute matching.
+
+## Execution Flow & Architecture
+
+1. **Target Identification:** Safely extracts the name of the decorated function target.
+2. **Structured Raising:** Instantiates and raises a comprehensive `RandomizeError` wrapping a `TypeError` with explicit instructions on proper decorator usage.
+"""

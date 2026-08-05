@@ -24,3 +24,18 @@ def validate_set_type_origin(
         context="Validation of set_type origin in randomize_set().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_set_type_origin Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Type Origin Validation Utility.
+- Purpose: Enforces that `set_type` resolves to a Python `set` origin in `randomize_set()`.
+- Role in Architecture: Guards set generation configurations against unsupported or non-set type hints.
+
+## Execution Flow & Architecture
+
+1. **Origin Check:** Uses `get_origin(set_type) is set` to evaluate compliance. Returns silently if valid.
+2. **Structured Raising:** If the origin is not `set`, raises a `RandomizeError` wrapping a `TypeError` with precise usage examples.
+"""

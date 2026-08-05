@@ -1,6 +1,6 @@
 from typing import Literal, Union
 from types import MappingProxyType, UnionType
-from enum import Enum, EnumType
+from enum import Enum, EnumType, EnumMeta
 # Inners
 from .randomize_literal import randomize_literal
 from .randomize_union import randomize_union

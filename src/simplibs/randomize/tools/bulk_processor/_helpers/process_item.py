@@ -1,9 +1,9 @@
 from typing import Any
-# Inners
-from .extract_type_and_kwargs import extract_type_and_kwargs
 # Outers
 from ....get_randomizer import get_randomizer
 from ....randomize import randomize
+# Inners
+from .extract_type_and_kwargs import extract_type_and_kwargs
 
 
 def process_item(
@@ -11,22 +11,44 @@ def process_item(
     *,
     get_randomizers: bool = False,
 ) -> Any:
-    """Vyřeší jednu položku - vrátí buď randomizér, nebo náhodnou hodnotu.
+    """Processes a single bulk specification item, returning either a randomizer callable or a generated value.
 
     Args:
-        item: Zadání položky (typ nebo tuple (typ, kwargs)).
-        get_randomizers: Určuje, zda se má vrátit randomizér místo hodnoty.
+        item: Input item specification (either a target value_type hint or a (value_type, kwargs) 2-tuple).
+        get_randomizers: Flag indicating whether to return resolved generator callables
+            instead of executing value randomization.
 
     Returns:
-        Randomizér (Callable), nebo vygenerovaná náhodná hodnota.
+        Resolved randomizer callable if get_randomizers is True; otherwise the generated random value.
     """
 
-    # 1. Extrakce typu a parametrů
+    # 1. Normalize item into value_type and keyword arguments mapping
     value_type, kwargs = extract_type_and_kwargs(item)
 
-    # 2. Navrácení randomizéru nebo vygenerované hodnoty
+    # 2. Return either resolved randomizer callable or execute randomized generation
     return (
         get_randomizer(value_type)
         if get_randomizers
         else randomize(value_type, **kwargs)
     )
+
+
+_DESIGN_NOTES = """
+# process_item Helper Function
+
+## Conceptual Overview
+- Type: Single-Item Processing Dispatcher.
+- Purpose: Bridges bulk processing requests to the underlying resolution (`get_randomizer`) 
+  and execution (`randomize`) engines.
+- Role in Architecture: Core iteration unit invoked internally by `bulk_randomizer` when processing 
+  positional tuples or key-value mapping items.
+
+## Workflow & Execution Dispatch
+1. **Extraction:** Calls `extract_type_and_kwargs(item)` to cleanly split the input specification into 
+   `value_type` and `kwargs` mapping (supporting both standalone types and 2-tuples with dicts/Kwargs).
+2. **Branching Dispatch:**
+   - **`get_randomizers=True` Mode:** Bypasses value generation and delegates directly to `get_randomizer(value_type)`. 
+     Returns the raw generator callable or `None`. Note that `kwargs` are omitted in this mode since no function call occurs.
+   - **Value Generation Mode (`get_randomizers=False`):** Delegates directly to `randomize(value_type, **kwargs)`, 
+     executing dynamic parameter injection and returning the generated random value.
+"""

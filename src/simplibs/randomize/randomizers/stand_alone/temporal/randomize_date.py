@@ -14,14 +14,19 @@ def randomize_date(
     end: date = date(2025, 12, 31),
 ) -> date:
     """
-    Vygeneruje náhodné datum v daném rozsahu.
+    Generates a random calendar date within a specified range.
 
-    Parametry:
-        start: nejstarší možné datum (včetně).
-        end: nejnovější možné datum (včetně).
+    Parameters:
+        start (date, optional):
+            Earliest allowable date (inclusive).
+            Defaults to date(2020, 1, 1).
+        end (date, optional):
+            Latest allowable date (inclusive).
+            Defaults to date(2025, 12, 31).
 
-    Návratová hodnota:
-        Náhodné date z intervalu [start, end].
+    Returns:
+        date:
+            Random date object from the interval [start, end].
     """
 
     # 1. Validations
@@ -37,3 +42,32 @@ def randomize_date(
     # 2. Calculation
     delta = end - start
     return start + timedelta(days=random.randint(0, delta.days))
+
+
+_DESIGN_NOTES = """
+# randomize_date
+
+## Conceptual Overview
+- Type: `datetime.date` (Calendar Date).
+- Purpose: Represents an idealized calendar date (year, month, day) 
+  independent of time zone or time of day.
+- Use Case: Used for birthdays, invoice dates, hiring dates, scheduling, 
+  and historical log testing.
+
+## Purpose & Architecture
+`randomize_date` is a temporal stand-alone randomizer designed to generate 
+bounded calendar dates across a uniform distribution of days.
+
+## Design & Implementation Details
+- Fast-path Validation: Verifies that both bounds are strictly standard `date` 
+  instances (excluding pure `datetime` subclasses) and satisfy `start <= end`.
+- Day-based Arithmetic: Computes the difference between `end` and `start` 
+  in total days using `(end - start).days`, selects a random day offset 
+  via `random.randint(0, delta.days)`, and adds it back to `start` as a `timedelta`.
+
+## Default Values & Edge Cases
+- Default: `start = date(2020, 1, 1)`, `end = date(2025, 12, 31)`.
+- Equal Bounds (`start == end`): Always returns `start`.
+- Leap Years: Correctly handles leap years and variable month lengths through 
+  standard library `timedelta` arithmetic.
+"""

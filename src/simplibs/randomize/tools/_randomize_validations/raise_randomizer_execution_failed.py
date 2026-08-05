@@ -9,16 +9,16 @@ def raise_randomizer_execution_failed(
     kwargs: dict[str, Any],
     original_exception: Exception,
 ) -> None:
-    """Vyvolá výjimku oznamující, že při vykonávání randomizéru došlo k chybě.
+    """Raises an exception indicating that an error occurred during randomizer execution.
 
-    Pokud je předaná výjimka již typu RandomizeError, re-raisene ji přímo
-    bez jakéhokoliv přebalování.
+    If the passed exception is already of type RandomizeError, it is re-raised directly
+    without any additional wrapping.
     """
-    # 1. Pokud jde o naši doménovou výjimku, jednoduše ji propustíme dál
+    # 1. If it is our domain exception, simply let it pass through
     if isinstance(original_exception, RandomizeError):
         raise original_exception
 
-    # 2. Neočekávané chyby obalíme do strukturované výjimky
+    # 2. Wrap unexpected errors into a structured exception
     rand_name = getattr(randomizer, "__name__", str(randomizer))
     type_name = getattr(value_type, "__name__", str(value_type))
 
@@ -43,3 +43,19 @@ def raise_randomizer_execution_failed(
             "Inspect the underlying intercepted exception below for details.",
         ),
     )
+
+
+_DESIGN_NOTES = """
+# raise_randomizer_execution_failed Exception Helper
+
+## Conceptual Overview
+- Type: Exception Raising & Interception Utility.
+- Purpose: Safely intercepts runtime errors occurring during randomizer execution and wraps them into a structured `RandomizeError`.
+- Role in Architecture: Acts as a safeguard in the execution pipeline, preventing raw, unhandled third-party or internal exceptions from leaking without context.
+
+## Execution Flow & Architecture
+
+1. **Pass-through Check:** Inspects whether the caught `original_exception` is already an instance of `RandomizeError`. If so, it re-raises it immediately to preserve original domain error details.
+2. **Name Resolution:** Safely extracts string representations for both the target `value_type` and the `randomizer` callable for rich diagnostic logging.
+3. **Structured Wrapping:** Instantiates and raises a comprehensive `RandomizeError` containing metadata, current parameters (`kwargs`), and actionable troubleshooting steps.
+"""

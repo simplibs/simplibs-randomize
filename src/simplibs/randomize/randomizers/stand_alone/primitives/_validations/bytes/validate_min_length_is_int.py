@@ -24,3 +24,18 @@ def validate_min_length_is_int(
         context="Validation of 'min_length' parameter type in randomize_bytes().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_min_length_is_int Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Type Validation Utility.
+- Purpose: Enforces that `min_length` is strictly a Python `int` type in `randomize_bytes()`.
+- Role in Architecture: Guards byte sequence boundary configurations against invalid minimum types.
+
+## Execution Flow & Architecture
+
+1. **Type Check:** Uses strict `type(min_length) is int` to evaluate compliance. Returns if correct.
+2. **Structured Raising:** If the type check fails, raises a `RandomizeError` wrapping a `TypeError` with precise usage examples.
+"""

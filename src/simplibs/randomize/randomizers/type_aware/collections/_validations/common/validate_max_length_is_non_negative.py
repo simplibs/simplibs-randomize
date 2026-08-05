@@ -34,3 +34,19 @@ def validate_max_length_is_non_negative(
         context=f"Validation of 'max_length' parameter bounds in {func_name}().",
         exception=ValueError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_max_length_is_non_negative Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Range Validation Utility (Shared).
+- Purpose: Enforces that `max_length` is non-negative (`>= 0`) across collection randomizers.
+- Role in Architecture: Guards collection length configurations against negative maximum length bounds using context-aware dynamic code examples.
+
+## Execution Flow & Architecture
+
+1. **Range Check:** Verifies if `max_length >= 0`. Returns silently if valid.
+2. **Contextual Example Lookup:** Resolves a matching usage example based on the calling function name from the `EXAMPLES` dictionary.
+3. **Structured Raising:** If negative, raises a `RandomizeError` wrapping a `ValueError` with clear correction steps and code examples.
+"""

@@ -25,3 +25,18 @@ def validate_start_is_datetime(
         context="Validation of 'start' parameter type in randomize_datetime().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_start_is_datetime Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Type Validation Utility.
+- Purpose: Enforces that `start` is strictly a Python `datetime.datetime` type in `randomize_datetime()`.
+- Role in Architecture: Guards datetime range generation configurations against non-datetime lower bounds.
+
+## Execution Flow & Architecture
+
+1. **Type Check:** Uses strict `type(start) is datetime` to evaluate compliance. Returns if correct.
+2. **Structured Raising:** If the type check fails, raises a `RandomizeError` wrapping a `TypeError` with precise usage examples.
+"""

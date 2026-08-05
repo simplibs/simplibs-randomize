@@ -32,3 +32,19 @@ def validate_union_type_has_non_none_types(
         context="Validation of union_type generatable types in randomize_union().",
         exception=ValueError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_union_type_has_non_none_types Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Variant Composition Validation Utility.
+- Purpose: Enforces that a parameterized `Union` type hint contains at least one non-`None` generatable type in `randomize_union()`.
+- Role in Architecture: Guards union generation configurations against degenerate unions consisting solely of `None` or `type(None)`.
+
+## Execution Flow & Architecture
+
+1. **Variant Extraction:** Extracts type arguments via `get_args(union_type)`.
+2. **Filtering:** Filters out `type(None)` to check for remaining generatable types. Returns silently if at least one non-None type exists.
+3. **Structured Raising:** If only `None` types are present, raises a `RandomizeError` wrapping a `ValueError` with clear correction steps.
+"""

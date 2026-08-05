@@ -24,3 +24,18 @@ def validate_alphabet_is_str(
         context="Validation of 'alphabet' parameter type in randomize_str().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_alphabet_is_str Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Type Validation Utility.
+- Purpose: Enforces that `alphabet` is strictly a Python `str` type in `randomize_str()`.
+- Role in Architecture: Guards string generation configurations against non-string character pools.
+
+## Execution Flow & Architecture
+
+1. **Type Check:** Uses strict `type(alphabet) is str` to evaluate compliance. Returns if correct.
+2. **Structured Raising:** If the type check fails, raises a `RandomizeError` wrapping a `TypeError` with precise usage examples.
+"""

@@ -22,3 +22,18 @@ def validate_exponent_is_non_positive(
         context="Validation of 'exponent' boundaries in randomize_decimal().",
         exception=ValueError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_exponent_is_non_positive Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Range Validation Utility.
+- Purpose: Enforces that `exponent` is non-positive (`<= 0`) in `randomize_decimal()`.
+- Role in Architecture: Guards decimal precision scale against positive exponents that would cause multiplying rather than fractional quantizing.
+
+## Execution Flow & Architecture
+
+1. **Range Check:** Verifies if `exponent <= 0`. Returns silently if valid.
+2. **Structured Raising:** If positive, raises a `RandomizeError` wrapping a `ValueError` with clear correction steps.
+"""

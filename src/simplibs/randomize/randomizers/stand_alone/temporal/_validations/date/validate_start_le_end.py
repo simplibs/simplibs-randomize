@@ -25,3 +25,18 @@ def validate_start_le_end(
         context="Validation of date interval boundaries in randomize_date().",
         exception=ValueError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_start_le_end Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Interval Validation Utility.
+- Purpose: Enforces that `start` does not exceed `end` (`start <= end`) in `randomize_date()`.
+- Role in Architecture: Guards date generation against inverted or overlapping invalid calendar intervals.
+
+## Execution Flow & Architecture
+
+1. **Interval Check:** Verifies if `start <= end`. Returns silently if valid.
+2. **Structured Raising:** If `start` is chronologically after `end`, raises a `RandomizeError` wrapping a `ValueError` with clear correction steps.
+"""

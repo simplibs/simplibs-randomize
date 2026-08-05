@@ -24,3 +24,18 @@ def validate_max_value_is_int(
         context="Validation of 'max_value' parameter type in randomize_int().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_max_value_is_int Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Type Validation Utility.
+- Purpose: Enforces that `max_value` is strictly a Python `int` type in `randomize_int()`.
+- Role in Architecture: Guards integer range configurations against non-integer maximum boundaries.
+
+## Execution Flow & Architecture
+
+1. **Type Check:** Uses strict `type(max_value) is int` to evaluate compliance. Returns if correct.
+2. **Structured Raising:** If the type check fails, raises a `RandomizeError` wrapping a `TypeError` with precise usage examples.
+"""

@@ -24,3 +24,18 @@ def validate_exponent_is_int(
         context="Validation of 'exponent' parameter type in randomize_decimal().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_exponent_is_int Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Type Validation Utility.
+- Purpose: Enforces that `exponent` is strictly a Python `int` type in `randomize_decimal()`.
+- Role in Architecture: Guards decimal precision configuration against invalid types.
+
+## Execution Flow & Architecture
+
+1. **Type Check:** Uses strict `type(exponent) is int` to evaluate compliance. Returns if correct.
+2. **Structured Raising:** If the type check fails, raises a `RandomizeError` wrapping a `TypeError` with precise usage examples.
+"""

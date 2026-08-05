@@ -24,3 +24,18 @@ def validate_min_length_le_max_length(
         context="Validation of length bounds interval in randomize_str().",
         exception=ValueError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_min_length_le_max_length Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Interval Validation Utility.
+- Purpose: Enforces that `min_length` does not exceed `max_length` (`min_length <= max_length`) in `randomize_str()`.
+- Role in Architecture: Guards string length generation against inverted boundary intervals.
+
+## Execution Flow & Architecture
+
+1. **Interval Check:** Verifies if `min_length <= max_length`. Returns silently if valid.
+2. **Structured Raising:** If `min_length` is greater than `max_length`, raises a `RandomizeError` wrapping a `ValueError` with clear correction steps.
+"""

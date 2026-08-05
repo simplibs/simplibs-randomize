@@ -6,40 +6,67 @@ from .dictionaries import GLOBAL_RANDOMIZERS, SUBCLASSES_RANDOMIZERS
 def get_randomizer(
     value_type: Any = None,
 ) -> Any:
-    """Dohledá odpovídající funkci randomizéru pro daný datový typ.
+    """Finds the corresponding randomizer generator callable for a given target data type.
 
-    Vyhledávání probíhá v 5 krocích: podle přímého klíče, origin typu,
-    typu samotné hodnoty a podle dědičnosti (subclass).
+    The search executes across a 5-step fallback pipeline: exact key matching,
+    generic origin resolution, value-type inspection, and inheritance (subclass) lookup.
 
     Args:
-        value_type: Datový typ nebo hodnota, pro kterou se má najít randomizér.
+        value_type: Data type hint, class, or object for which to find a randomizer.
 
     Returns:
-        Volatelná funkce (Callable) randomizéru, nebo None, pokud randomizér
-        nebyl nalezen nebo byl value_type None.
+        Callable generator function, or None if no matching randomizer was found
+        or if value_type is None.
     """
 
-    # 1. Odfiltrování None hodnoty
+    # 1. Filter out None value
     if value_type is None:
         return None
 
-    # 2. Přímé hledání podle klíče
+    # 2. Direct key lookup
     if value_type in GLOBAL_RANDOMIZERS:
         return GLOBAL_RANDOMIZERS[value_type]
 
-    # 3. Hledání podle origin typu
+    # 3. Origin type lookup (for generic type hints like list[int], dict[str, Any])
     _origin = get_origin(value_type)
     if _origin is not None and _origin in GLOBAL_RANDOMIZERS:
         return GLOBAL_RANDOMIZERS[_origin]
 
-    # 4. Hledání podle hodnoty
+    # 4. Value type lookup (resolves types via type(value_type))
     _value_type = type(value_type)
     if _value_type in GLOBAL_RANDOMIZERS:
         return GLOBAL_RANDOMIZERS[_value_type]
 
-    # 5. Hledání podle třídy
+    # 5. Inheritance search (subclass lookup)
     if SUBCLASSES_RANDOMIZERS:
         return SUBCLASSES_RANDOMIZERS.search(value_type)
 
-    # 6. Nenalezeno
+    # 6. Not found
     return None
+
+
+_DESIGN_NOTES = """
+# get_randomizer Function
+
+## Conceptual Overview
+- Type: Resolution Engine / Lookup Dispatcher.
+- Purpose: Inspects input type hints or instance values and resolves the corresponding 
+  randomizer generator callable from `GLOBAL_RANDOMIZERS`.
+- Role in Architecture: Core resolution step used prior to calling `randomize()`. 
+  Safe and non-throwing; returns `None` upon resolution failure.
+
+## 5-Step Resolution Pipeline
+
+1. **`None` Guard:** Returns `None` immediately if `value_type` is `None`.
+2. **Exact Key Lookup (`value_type in GLOBAL_RANDOMIZERS`):** Checks for exact type matches 
+   (e.g., `int`, `str`, `Literal['a', 'b']`, `Union[...]`).
+3. **Generic Origin Resolution (`get_origin(value_type)`):** Unpacks generic container origins 
+   (e.g., converting `list[int]` to origin `list`, or `dict[str, Any]` to origin `dict`) to hit container randomizers.
+4. **Value Type Inspection (`type(value_type)`):** Inspects the metaclass/type of the input itself. 
+   - *Design Note on Enums:* Custom Enum classes are caught at step 4 because `type(EnumClass)` evaluates to `EnumType`/`EnumMeta`, which is registered in `ALL_STRUCTURAL`. Consequently, `Enum` base classes do not need to populate `SUBCLASSES_RANDOMIZERS`.
+5. **Subclass Search (`SUBCLASSES_RANDOMIZERS.search(value_type)`):** Performs linear `issubclass()` dynamic checks across user-registered base types. If `SUBCLASSES_RANDOMIZERS` is empty, this step is automatically bypassed.
+
+## Exception-Free Contract
+`get_randomizer` never raises lookup errors. If a type hint cannot be matched across all 5 steps, 
+it returns `None`, allowing callers (like `randomize()`) to decide how to handle unresolvable types.
+"""

@@ -2,7 +2,7 @@ import random
 from typing import Any, get_origin, get_args
 # Outers
 from ....get_randomizer import get_randomizer
-from ....tools.value_type_name import value_type_name
+from ....tools.decorator import value_type_name
 # Inners
 from ._validations.dict import (
     validate_dict_type_origin,
@@ -25,15 +25,23 @@ def randomize_dict(
     max_length: int = 5,
 ) -> dict[Any, Any]:
     """
-    Generate a random dictionary based on a parameterized dict type.
+    Generates a random dictionary based on a parameterized dictionary type hint.
 
-    Args:
-        dict_type: Optional dictionary type definition.
-        min_length: Minimum number of items.
-        max_length: Maximum number of items.
+    Parameters:
+        dict_type (Any, optional):
+            Parameterized dict type hint (e.g., dict[str, int] or dict[int, float]).
+            If bare dict is passed, defaults to dict[str, str].
+            Defaults to dict.
+        min_length (int, optional):
+            Minimum allowable number of key-value pairs in the generated dictionary.
+            Defaults to 1.
+        max_length (int, optional):
+            Maximum allowable number of key-value pairs in the generated dictionary.
+            Defaults to 5.
 
     Returns:
-        Dictionary with randomly generated keys and values.
+        dict[Any, Any]:
+            Dictionary populated with randomly generated key-value pairs matching specified types.
     """
 
     # 1. Doplnění defaultu
@@ -73,3 +81,35 @@ def randomize_dict(
         key_randomize(): value_randomize()
         for _ in range(length)
     }
+
+
+_DESIGN_NOTES = """
+# randomize_dict
+
+## Conceptual Overview
+- Type: `dict[K, V]` (Mapping / Key-Value Collection).
+- Purpose: Represents a collection of key-value pairs where keys adhere to a key type 
+  hint `K` and values adhere to a value type hint `V`.
+- Use Case: Used for generating mock JSON objects, configuration maps, database records, 
+  and associative key-value structures.
+
+## Purpose & Architecture
+`randomize_dict` is a type-aware collective randomizer decorated with `@value_type_name("dict_type")`. 
+It unpacks key and value type arguments from parameterized dictionary type hints, resolves 
+their individual generators via `get_randomizer`, and constructs a Python `dict`.
+
+## Design & Implementation Details
+- Decorator Integration: Decorated with `@value_type_name("dict_type")`, enabling central 
+  `randomize()` orchestrator to automatically pass target `value_type` into `dict_type`.
+- Default Type Fallback: If unparameterized `dict` is passed, automatically defaults to `dict[str, str]`.
+- Fast-path Validation: Ensures `_dict_type` has `dict` origin with exactly 2 type arguments, 
+  and validates that length bounds are non-negative integers satisfying `min_length <= max_length`.
+- Dual Generator Resolution: Unpacks `key_type, value_type = get_args(_dict_type)`, retrieves 
+  generators for both using `get_randomizer()`, and constructs key-value pairs in a dictionary comprehension.
+
+## Default Values & Edge Cases
+- Default: `dict_type = dict` (resolved to `dict[str, str]`), `min_length = 1`, `max_length = 5`.
+- Duplicate Keys: Dict comprehension automatically overwrites identical keys generated within 
+  the loop, which may result in fewer items than `length` for small key spaces.
+- Zero Length (`min_length = 0`, `max_length = 0`): Returns an empty dictionary `{}`.
+"""

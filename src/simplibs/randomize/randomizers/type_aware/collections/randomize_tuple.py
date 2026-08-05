@@ -2,7 +2,7 @@ import random
 from typing import Any, get_origin, get_args
 # Outers
 from ....get_randomizer import get_randomizer
-from ....tools.value_type_name import value_type_name
+from ....tools.decorator import value_type_name
 # Inners
 from ._validations.tuple import (
     validate_tuple_type_origin,
@@ -25,15 +25,23 @@ def randomize_tuple(
     max_length: int = 5,
 ) -> tuple[Any, ...]:
     """
-    Generate a random tuple based on a parameterized tuple type.
+    Generates a random tuple based on a parameterized tuple type hint.
 
-    Args:
-        tuple_type: Optional tuple type definition.
-        min_length: Minimum number of items.
-        max_length: Maximum number of items.
+    Parameters:
+        tuple_type (Any, optional):
+            Parameterized tuple type hint (e.g., tuple[int, ...] or tuple[str, ...]).
+            If bare tuple is passed, defaults to tuple[str, ...].
+            Defaults to tuple.
+        min_length (int, optional):
+            Minimum allowable number of items in the generated tuple.
+            Defaults to 1.
+        max_length (int, optional):
+            Maximum allowable number of items in the generated tuple.
+            Defaults to 5.
 
     Returns:
-        Tuple with randomly generated values.
+        tuple[Any, ...]:
+            Tuple populated with randomly generated items matching the specified type.
     """
 
     # 1. Doplnění defaultu
@@ -73,3 +81,33 @@ def randomize_tuple(
         item_randomize()
         for _ in range(length)
     )
+
+
+_DESIGN_NOTES = """
+# randomize_tuple
+
+## Conceptual Overview
+- Type: `tuple[T, ...]` (Homogeneous Variable-Length Tuple).
+- Purpose: Represents an immutable sequence of elements adhering to a specified type hint.
+- Use Case: Used for generating mock immutable sequence data, coordinate pairs, 
+  data records, and function positional return values.
+
+## Purpose & Architecture
+`randomize_tuple` is a type-aware collective randomizer decorated with `@value_type_name("tuple_type")`. 
+It inspects generic type hints to extract the inner item type, resolves its associated randomizer 
+via `get_randomizer`, and yields an immutable `tuple` of random length.
+
+## Design & Implementation Details
+- Decorator Integration: Decorated with `@value_type_name("tuple_type")`, allowing the central 
+  `randomize()` orchestrator to automatically bind the target type into `tuple_type`.
+- Default Type Fallback: If unparameterized `tuple` is passed, automatically defaults to `tuple[str, ...]`.
+- Fast-path Validation: Verifies that `_tuple_type` has `tuple` origin, contains at least one 
+  type argument, and length boundaries are non-negative integers satisfying `min_length <= max_length`.
+- Dynamic Resolution: Extracts `item_type = get_args(_tuple_type)[0]`, retrieves its generator function 
+  via `get_randomizer(item_type)`, and constructs the resulting tuple using a generator expression.
+
+## Default Values & Edge Cases
+- Default: `tuple_type = tuple` (resolved to `tuple[str, ...]`), `min_length = 1`, `max_length = 5`.
+- Zero Length (`min_length = 0`, `max_length = 0`): Returns an empty tuple `()`.
+- Unparameterized Type Hint: Unparameterized `tuple` cleanly defaults to homogeneous strings.
+"""

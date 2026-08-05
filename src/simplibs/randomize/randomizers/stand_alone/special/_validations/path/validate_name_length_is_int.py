@@ -24,3 +24,18 @@ def validate_name_length_is_int(
         context="Validation of 'name_length' parameter type in randomize_path().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_name_length_is_int Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Type Validation Utility.
+- Purpose: Enforces that `name_length` is strictly a Python `int` type in `randomize_path()`.
+- Role in Architecture: Guards path generation configurations against non-integer filename length bounds.
+
+## Execution Flow & Architecture
+
+1. **Type Check:** Uses strict `type(name_length) is int` to evaluate compliance. Returns if correct.
+2. **Structured Raising:** If the type check fails, raises a `RandomizeError` wrapping a `TypeError` with precise usage examples.
+"""

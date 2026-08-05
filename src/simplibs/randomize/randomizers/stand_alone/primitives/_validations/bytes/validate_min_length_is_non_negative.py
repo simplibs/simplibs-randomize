@@ -22,3 +22,18 @@ def validate_min_length_is_non_negative(
         context="Validation of 'min_length' parameter bounds in randomize_bytes().",
         exception=ValueError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_min_length_is_non_negative Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Range Validation Utility.
+- Purpose: Enforces that `min_length` is not negative (`>= 0`) in `randomize_bytes()`.
+- Role in Architecture: Guards byte sequence minimum length boundaries against invalid negative bounds.
+
+## Execution Flow & Architecture
+
+1. **Range Check:** Verifies if `min_length >= 0`. Returns silently if valid.
+2. **Structured Raising:** If negative, raises a `RandomizeError` wrapping a `ValueError` with clear correction steps.
+"""

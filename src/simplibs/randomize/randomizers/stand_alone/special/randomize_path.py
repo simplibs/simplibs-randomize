@@ -18,15 +18,22 @@ def randomize_path(
     name_length: int = 10,
 ) -> Path:
     """
-    Vygeneruje náhodnou cestu k souboru (soubor nemusí reálně existovat).
+    Generates a random file path (the file does not need to exist).
 
-    Parametry:
-        directory: adresář, ve kterém má cesta "ležet".
-        extension: přípona souboru (včetně tečky).
-        name_length: délka náhodně generovaného jména souboru.
+    Parameters:
+        directory (str | Path, optional):
+            Directory where the path should reside.
+            Defaults to "/tmp".
+        extension (str, optional):
+            File extension (including leading dot).
+            Defaults to ".txt".
+        name_length (int, optional):
+            Length of the randomly generated base filename.
+            Defaults to 10.
 
-    Návratová hodnota:
-        Path složená z directory/nahodne_jmeno + extension.
+    Returns:
+        Path:
+            Path object composed of directory / random_name + extension.
     """
 
     # 1. Validations
@@ -46,3 +53,37 @@ def randomize_path(
     # 2. Calculation
     name = "".join(random.choices(string.ascii_lowercase, k=name_length))
     return Path(directory) / f"{name}{extension}"
+
+
+_DESIGN_NOTES = """
+# randomize_path
+
+## Conceptual Overview
+- Type: `pathlib.Path` (System File/Directory Path).
+- Purpose: Represents object-oriented filesystem paths with cross-platform 
+  path manipulation support.
+- Use Case: Used for generating mock file locations, temporary export target 
+  paths, file handler testing, and logging destination paths.
+
+## Purpose & Architecture
+`randomize_path` is a special stand-alone randomizer designed to construct 
+valid `Path` objects with randomized lowercase filenames while preserving 
+a specified directory structure and file extension.
+
+## Design & Implementation Details
+- Fast-path Validation: Validates that `directory` is either a `str` or `Path`, 
+  `extension` is a string starting with `.`, and `name_length` is a positive integer. 
+  Invokes explicit validators only when fast check fails.
+- Construction Mechanism: Generates a stem of `name_length` lowercase ASCII 
+  characters, concatenates the extension, and joins it to the target directory 
+  using standard `Path` division operator `/`.
+- Non-Existent Target: The generated path is purely structural and does not 
+  create an actual file on the filesystem.
+
+## Default Values & Edge Cases
+- Default: `directory = "/tmp"`, `extension = ".txt"`, `name_length = 10`.
+- Path Input: Accepts both string paths (e.g., `"/var/log"`) and existing `Path` 
+  instances (e.g., `Path("/var/log")`).
+- Multi-dot Extensions: Works with complex extensions provided they start with a dot 
+  (e.g., `extension = ".tar.gz"`).
+"""

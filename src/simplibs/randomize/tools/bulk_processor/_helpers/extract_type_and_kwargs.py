@@ -7,30 +7,61 @@ from ._validations import raise_not_all_keys_are_str
 def extract_type_and_kwargs(
     item: Any,
 ) -> tuple[Any, Mapping[str, Any]]:
-    """Normalizuje vstupní položku na dvojici (value_type, kwargs).
+    """Normalizes a bulk input item into a tuple of (value_type, kwargs_mapping).
 
     Args:
-        item: Zadání položky (typ, nebo tuple (typ, kwargs/Mapping)).
+        item: Input specification. Can be either a standalone target data type hint,
+            or a 2-element tuple of (value_type, kwargs_mapping).
 
     Returns:
-        Dvojici (value_type, kwargs_dict).
+        A normalized 2-tuple containing (value_type, kwargs_dict_or_mapping).
+
+    Raises:
+        BulkRandomizerInvalidKwargsError: If kwargs is provided as a mapping
+            but contains non-string parameter keys.
     """
 
-    # 1. Detekce předání kwargs
-    # tuple o 2 prvcích, kde druhý prvek je Mapping (dict nebo Kwargs)
+    # 1. Detect kwargs tuple format: 2-element tuple where 2nd element is a Mapping (dict, Kwargs wrapper, etc.)
     if (
         isinstance(item, tuple)
         and len(item) == 2
         and isinstance(item[1], Mapping)
     ):
 
-        # 1.1. Validace klíčů v kwargs
+        # 1.1 Validate that all keys in the mapping are string parameter names
         if not all(isinstance(key, str) for key in item[1]):
             raise_not_all_keys_are_str(item)
 
-        # 1.2 Navrácení value_type a slovníku s kwargs
+        # 1.2 Return extracted type hint and keyword argument mapping
         return item[0], item[1]
 
-    # 2. Navrácení value_type a prázdného slovníku
+    # 2. Return original item as value_type with an empty kwargs dictionary
     return item, {}
 
+
+_DESIGN_NOTES = """
+# extract_type_and_kwargs Function
+
+## Conceptual Overview
+- Type: Parameter Normalization Helper.
+- Purpose: Normalizes input specifications for bulk processing into a standardized 2-tuple `(value_type, kwargs)`.
+- Role in Architecture: Core unpacking primitive used by `process_item`, bulk processing APIs, 
+  and `LocalRandomizers` methods. Re-exported publicly for external utility.
+
+## Supported Input Syntax Formats
+1. **Standalone Type Specification:** `item = int` or `item = list[str]`
+   - Output: `(int, {})` or `(list[str], {})`
+2. **2-Tuple with Standard Dict:** `item = (int, {"min_value": 1, "max_value": 10})`
+   - Output: `(int, {"min_value": 1, "max_value": 10})`
+3. **2-Tuple with Semantic `Kwargs` Wrapper:** `item = (int, Kwargs(min_value=1, max_value=10))`
+   - Output: `(int, Kwargs(...))`
+   - *Design Note on Kwargs Support:* Checks against `collections.abc.Mapping`. Since `Kwargs` 
+     from the `simpleexceptions` ecosystem inherits from `Mapping`, it is natively supported 
+     without creating explicit coupling or type-narrowing ambiguities between positional dicts 
+     and keyword parameters.
+
+## Validation Strategy
+- Checks whether `isinstance(item[1], Mapping)` holds true when a 2-tuple is passed.
+- Enforces strict string key constraints via `raise_not_all_keys_are_str(item)` to ensure 
+  keyword arguments can be cleanly unpacked (`**kwargs`) into target randomizer callables.
+"""

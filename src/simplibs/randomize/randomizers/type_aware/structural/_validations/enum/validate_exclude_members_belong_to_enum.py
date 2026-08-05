@@ -28,3 +28,19 @@ def validate_exclude_members_belong_to_enum(
                 context="Validation of exclude membership in randomize_enum().",
                 exception=ValueError,
             )
+
+
+_DESIGN_NOTES = """
+# validate_exclude_members_belong_to_enum Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Membership Validation Utility.
+- Purpose: Enforces that all items specified in the `exclude` collection are valid members of the target `enum_type` in `randomize_enum()`.
+- Role in Architecture: Guards enum generation configurations against foreign or mismatched enum members in exclusions.
+
+## Execution Flow & Architecture
+
+1. **Presence Check:** Returns immediately if `exclude` is `None`.
+2. **Iteration & Instance Check:** Iterates through items in `exclude`, validating `isinstance(item, enum_type)`.
+3. **Structured Raising:** If an alien member is found, raises a `RandomizeError` wrapping a `ValueError` identifying the invalid element with usage examples.
+"""

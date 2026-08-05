@@ -25,3 +25,18 @@ def validate_min_value_le_max_value(
         context="Validation of boundaries in randomize_int().",
         exception=ValueError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_min_value_le_max_value Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Interval Validation Utility.
+- Purpose: Enforces that `min_value` does not exceed `max_value` (`min_value <= max_value`) in `randomize_int()`.
+- Role in Architecture: Guards integer range generation against inverted boundary intervals.
+
+## Execution Flow & Architecture
+
+1. **Interval Check:** Verifies if `min_value <= max_value`. Returns silently if valid.
+2. **Structured Raising:** If `min_value` is greater than `max_value`, raises a `RandomizeError` wrapping a `ValueError` with clear correction steps.
+"""

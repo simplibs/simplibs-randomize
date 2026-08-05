@@ -2,7 +2,7 @@ import random
 from typing import Any, get_origin, get_args
 # Outers
 from ....get_randomizer import get_randomizer
-from ....tools.value_type_name import value_type_name
+from ....tools.decorator import value_type_name
 # Inners
 from ._validations.set import (
     validate_set_type_origin,
@@ -28,16 +28,26 @@ def randomize_set(
     max_attempts: int = 50,
 ) -> set[Any]:
     """
-    Generate a random set based on a parameterized set type.
+    Generates a random set based on a parameterized set type hint.
 
-    Args:
-        set_type: Optional set type definition.
-        min_length: Minimum number of unique items.
-        max_length: Maximum number of unique items.
-        max_attempts: Maximum attempts to fill the set due to duplicate values.
+    Parameters:
+        set_type (Any, optional):
+            Parameterized set type hint (e.g., set[int] or set[str]).
+            If bare set is passed, defaults to set[str].
+            Defaults to set[str].
+        min_length (int, optional):
+            Minimum allowable number of unique items in the generated set.
+            Defaults to 1.
+        max_length (int, optional):
+            Maximum allowable number of unique items in the generated set.
+            Defaults to 5.
+        max_attempts (int, optional):
+            Maximum insertion attempts to fulfill target length when duplicate
+            values are generated. Defaults to 50.
 
     Returns:
-        Set with randomly generated unique items.
+        set[Any]:
+            Set populated with randomly generated unique items matching the specified type.
     """
 
     # 1. Doplnění defaultu
@@ -84,3 +94,37 @@ def randomize_set(
         attempts += 1
 
     return result
+
+
+_DESIGN_NOTES = """
+# randomize_set
+
+## Conceptual Overview
+- Type: `set[T]` (Unordered Collection of Unique Elements).
+- Purpose: Represents a collection of distinct hashable items adhering to a given type hint.
+- Use Case: Used for generating collections of unique IDs, tags, flags, 
+  and deduplicated mock datasets.
+
+## Purpose & Architecture
+`randomize_set` is a type-aware collective randomizer decorated with `@value_type_name("set_type")`. 
+It inspects generic set type hints, extracts the element type, obtains its associated 
+randomizer via `get_randomizer`, and populates a Python `set` while avoiding infinite loops 
+due to potential duplicate outputs.
+
+## Design & Implementation Details
+- Decorator Integration: Decorated with `@value_type_name("set_type")`, enabling central 
+  `randomize()` orchestrator to pass `value_type` implicitly into `set_type`.
+- Default Type Fallback: If bare `set` is provided, automatically falls back to `set[str]`.
+- Retry Loop Guard (`max_attempts`): Since sets automatically reject duplicate values, 
+  a `while` loop combined with `max_attempts` prevents potential infinite execution when 
+  generating sets of types with narrow value domains (e.g., booleans or small enums).
+- Fast-path Validation: Verifies that `_set_type` has `set` origin with 1 type argument, 
+  and validates that bounds (`min_length`, `max_length`, `max_attempts`) are non-negative 
+  integers satisfying `min_length <= max_length`.
+
+## Default Values & Edge Cases
+- Default: `set_type = set[str]`, `min_length = 1`, `max_length = 5`, `max_attempts = 50`.
+- Collision Safety: If `max_attempts` is reached before hitting `target_length`, returns 
+  the set populated up to that point without raising an error.
+- Zero Length (`min_length = 0`, `max_length = 0`): Instantly returns an empty set `set()`.
+"""

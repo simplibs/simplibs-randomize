@@ -24,3 +24,18 @@ def validate_list_type_origin(
         context="Validation of list_type origin in randomize_list().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_list_type_origin Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Type Origin Validation Utility.
+- Purpose: Enforces that `list_type` resolves to a Python `list` origin in `randomize_list()`.
+- Role in Architecture: Guards list generation configurations against unsupported or non-list type hints.
+
+## Execution Flow & Architecture
+
+1. **Origin Check:** Uses `get_origin(list_type) is list` to evaluate compliance. Returns silently if valid.
+2. **Structured Raising:** If the origin is not `list`, raises a `RandomizeError` wrapping a `TypeError` with precise usage examples.
+"""

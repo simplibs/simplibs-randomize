@@ -16,14 +16,19 @@ def randomize_time(
     max_hour: int = 23,
 ) -> time:
     """
-    Vygeneruje náhodný čas (bez data).
+    Generates a random time of day (independent of date).
 
-    Parametry:
-        min_hour: nejmenší možná hodina.
-        max_hour: největší možná hodina.
+    Parameters:
+        min_hour (int, optional):
+            Minimum allowable hour (0 to 23).
+            Defaults to 0.
+        max_hour (int, optional):
+            Maximum allowable hour (0 to 23).
+            Defaults to 23.
 
-    Návratová hodnota:
-        Náhodný time s náhodnou hodinou, minutou a sekundou.
+    Returns:
+        time:
+            Random time object with hours, minutes, and seconds.
     """
 
     # 1. Validations
@@ -45,3 +50,32 @@ def randomize_time(
     minute = random.randint(0, 59)
     second = random.randint(0, 59)
     return time(hour=hour, minute=minute, second=second)
+
+
+_DESIGN_NOTES = """
+# randomize_time
+
+## Conceptual Overview
+- Type: `datetime.time` (Time of Day).
+- Purpose: Represents a specific time of day (hour, minute, second) 
+  independent of any particular calendar date.
+- Use Case: Used for opening/closing hours, cron schedules, daily alarms, 
+  opening shift intervals, and time-only mock data.
+
+## Purpose & Architecture
+`randomize_time` is a temporal stand-alone randomizer designed to produce 
+random time instances with hour-level boundary constraints and randomized 
+minute and second components.
+
+## Design & Implementation Details
+- Fast-path Validation: Verifies that both hour bounds are integers in the valid 
+  24-hour range (`0–23`) satisfying `min_hour <= max_hour`.
+- Randomization Strategy: Hour is picked uniformly within `[min_hour, max_hour]`, 
+  while minutes and seconds are independently chosen across their full valid 
+  ranges (`0–59`).
+
+## Default Values & Edge Cases
+- Default: `min_hour = 0`, `max_hour = 23` (full 24-hour day).
+- Narrow Hour Window (`min_hour == max_hour`): Constrains output to a specific 
+  hour while keeping minutes and seconds fully random.
+"""

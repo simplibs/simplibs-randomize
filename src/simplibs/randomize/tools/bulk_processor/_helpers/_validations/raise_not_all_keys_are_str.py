@@ -7,12 +7,12 @@ from .....exceptions import RandomizeError
 def raise_not_all_keys_are_str(
     item: Any,
 ) -> None:
-    """Vyvolá výjimku oznamující, že ne všechny klíče v kwargs slovníku jsou typu str.
+    """Raises an exception indicating that not all keys in the kwargs mapping are of type str.
 
     Args:
-        item: Původní položka zadání (tuple ve tvaru (value_type, kwargs_mapping)).
+        item: The original input specification tuple in the form (value_type, kwargs_mapping).
     """
-    # 1. Extrakce neplatných klíčů pro přesný výpis v chybě
+    # 1. Extract invalid keys for an exact diagnostic printout in the error message
     invalid_keys = []
     if isinstance(item, tuple) and len(item) == 2 and isinstance(item[1], Mapping):
         invalid_keys = [
@@ -23,7 +23,7 @@ def raise_not_all_keys_are_str(
 
     invalid_keys_str = ", ".join(invalid_keys) if invalid_keys else "unknown non-string keys"
 
-    # 2. Vyvolání strukturované výjimky
+    # 2. Raise a structured exception
     raise RandomizeError(
         error_name="INVALID KWARGS KEY TYPE IN BULK SPECIFICATION",
         label="item",
@@ -43,3 +43,19 @@ def raise_not_all_keys_are_str(
         context="Validation of keyword argument parameters inside bulk randomization item configuration.",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# raise_not_all_keys_are_str Exception Helper
+
+## Conceptual Overview
+- Type: Exception Raising Utility.
+- Purpose: Validates that all keys within a bulk input specification mapping (`kwargs`) are valid strings.
+- Role in Architecture: Guards the bulk processing extraction pipeline against malformed keyword arguments where non-string keys would break `**kwargs` unpacking.
+
+## Execution Flow & Architecture
+
+1. **Invalid Key Inspection:** Inspects the second element of the specification tuple if it forms a valid `Mapping`, isolating keys that violate the `str` type constraint.
+2. **Diagnostic Formatting:** Formats invalid keys with their runtime types for clear reporting.
+3. **Structured Raising:** Instantiates and raises a comprehensive `RandomizeError` wrapping a `TypeError` with explicit guidance on how to fix bulk specification syntax.
+"""

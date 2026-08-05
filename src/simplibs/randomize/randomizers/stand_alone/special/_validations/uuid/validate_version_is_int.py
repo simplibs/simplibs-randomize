@@ -24,3 +24,18 @@ def validate_version_is_int(
         context="Validation of 'version' parameter type in randomize_uuid().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_version_is_int Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Type Validation Utility.
+- Purpose: Enforces that `version` is strictly a Python `int` type in `randomize_uuid()`.
+- Role in Architecture: Guards UUID generation configurations against non-integer version inputs.
+
+## Execution Flow & Architecture
+
+1. **Type Check:** Uses strict `type(version) is int` to evaluate compliance. Returns if correct.
+2. **Structured Raising:** If the type check fails, raises a `RandomizeError` wrapping a `TypeError` with precise usage examples.
+"""

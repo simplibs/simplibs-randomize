@@ -24,3 +24,18 @@ def validate_min_value_is_numeric(
         context="Validation of 'min_value' parameter type in randomize_decimal().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_min_value_is_numeric Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Type Validation Utility.
+- Purpose: Enforces that `min_value` is either a Python `float` or `int` type in `randomize_decimal()`.
+- Role in Architecture: Guards decimal range configurations against non-numeric minimum boundaries.
+
+## Execution Flow & Architecture
+
+1. **Type Check:** Uses strict `type(min_value) in (float, int)` to evaluate compliance. Returns if correct.
+2. **Structured Raising:** If the type check fails, raises a `RandomizeError` wrapping a `TypeError` with precise usage examples.
+"""

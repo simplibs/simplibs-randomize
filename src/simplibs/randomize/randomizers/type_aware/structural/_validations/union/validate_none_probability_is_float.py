@@ -24,3 +24,18 @@ def validate_none_probability_is_float(
         context="Validation of none_probability type in randomize_union().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_none_probability_is_float Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Type Validation Utility.
+- Purpose: Enforces that `none_probability` is strictly a Python `float` type in `randomize_union()`.
+- Role in Architecture: Guards union generation configurations against non-float probability parameters using explicit type checks.
+
+## Execution Flow & Architecture
+
+1. **Type Check:** Uses strict `type(none_probability) is float` to evaluate compliance. Returns silently if valid.
+2. **Structured Raising:** If the type check fails, raises a `RandomizeError` wrapping a `TypeError` with precise usage examples.
+"""

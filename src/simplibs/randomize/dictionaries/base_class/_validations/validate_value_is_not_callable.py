@@ -7,7 +7,7 @@ def validate_value_is_not_callable(
     key: Any,
     value: Any,
 ) -> None:
-    """Vyvolá výjimku oznamující, že hodnota přiřazovaná ke klíči musí být callable (funkce nebo volatelná třída)."""
+    """Raises an exception indicating that the value assigned to a key must be callable (a function or callable class)."""
 
     if not callable(value):
 
@@ -24,3 +24,18 @@ def validate_value_is_not_callable(
             context="Validation of randomizer value registration in RandomizerBase.",
             exception=TypeError,
         )
+
+
+_DESIGN_NOTES = """
+# validate_value_is_not_callable Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Validation Utility.
+- Purpose: Enforces that any value registered against a type key in `RandomizerBase` is a valid callable generator.
+- Role in Architecture: Guards the registry insertion pipeline against non-callable static values or results that would crash resolution at runtime.
+
+## Execution Flow & Architecture
+
+1. **Callable Check:** Evaluates whether the incoming `value` is callable via built-in `callable()`.
+2. **Structured Raising:** If not callable, instantiates and raises a comprehensive `RandomizeError` wrapping a `TypeError` with explicit guidance on passing callables instead of static values.
+"""

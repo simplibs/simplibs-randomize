@@ -6,7 +6,7 @@ from ....exceptions import RandomizeError
 def raise_subclass_key_is_not_a_type(
     key: Any,
 ) -> None:
-    """Vyvolá výjimku oznamující, že klíč předaný do SubclassRegistru není platnou třídou."""
+    """Raises an exception indicating that the key passed to the Subclass Registry is not a valid class."""
 
     key_type_name = type(key).__name__
 
@@ -31,3 +31,18 @@ def raise_subclass_key_is_not_a_type(
             "Example of incorrect usage: SUBCLASSES_RANDOMIZERS.add(MyBaseClass(), my_generator)",
         ),
     )
+
+
+_DESIGN_NOTES = """
+# raise_subclass_key_is_not_a_type Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Validation Utility.
+- Purpose: Enforces that any key registered within `SubclassRandomizers` is a valid Python class/type object.
+- Role in Architecture: Guards the subclass registration pipeline against non-class keys that would break subsequent `issubclass()` dynamic inheritance checks.
+
+## Execution Flow & Architecture
+
+1. **Type Inspection:** Extracts the runtime type name of the invalid registration key.
+2. **Structured Raising:** Instantiates and raises a comprehensive `RandomizeError` wrapping a `TypeError` with explicit correction instructions.
+"""

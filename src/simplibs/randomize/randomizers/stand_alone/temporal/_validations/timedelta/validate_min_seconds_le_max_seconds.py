@@ -24,3 +24,18 @@ def validate_min_seconds_le_max_seconds(
         context="Validation of range bounds in randomize_timedelta().",
         exception=ValueError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_min_seconds_le_max_seconds Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Interval Validation Utility.
+- Purpose: Enforces that `min_seconds` does not exceed `max_seconds` (`min_seconds <= max_seconds`) in `randomize_timedelta()`.
+- Role in Architecture: Guards duration generation against inverted or overlapping invalid interval bounds.
+
+## Execution Flow & Architecture
+
+1. **Interval Check:** Verifies if `min_seconds <= max_seconds`. Returns silently if valid.
+2. **Structured Raising:** If `min_seconds` is greater than `max_seconds`, raises a `RandomizeError` wrapping a `ValueError` with clear correction steps.
+"""

@@ -3,7 +3,7 @@ from typing import Any, get_origin, get_args, Union
 from types import UnionType
 # Outers
 from ....get_randomizer import get_randomizer
-from ....tools.value_type_name import value_type_name
+from ....tools.decorator import value_type_name
 # Inners
 from ._validations.union import (
     validate_union_type_is_union,
@@ -21,14 +21,19 @@ def randomize_union(
     none_probability: float = 0.3,
 ) -> Any:
     """
-    Generate a random value based on a union type.
+    Generates a random value based on a Union type hint (e.g., Union[int, str] or int | str | None).
 
-    Args:
-        union_type: Union type.
-        none_probability: Probability of returning None when None is included.
+    Parameters:
+        union_type (Any, optional):
+            Union type hint (Union[...] or A | B syntax).
+            Defaults to UnionType.
+        none_probability (float, optional):
+            Probability of returning None when None / type(None) is included in the Union variants.
+            Must be between 0.0 and 1.0. Defaults to 0.3.
 
     Returns:
-        Randomly generated value from one of the union variants, or None.
+        Any:
+            Randomly generated value matching one of the union variants, or None.
     """
 
     # 1. Fallback pro nezadaný / obecný UnionType
@@ -69,3 +74,33 @@ def randomize_union(
 
     # 6. Calculation
     return generator()
+
+
+_DESIGN_NOTES = """
+# randomize_union
+
+## Conceptual Overview
+- Type: `typing.Union[T1, T2, ...]` or `T1 | T2` (Union Type / Alternative Variants).
+- Purpose: Represents a value that matches any one of several specified types or `None`.
+- Use Case: Used for generating polymorphic values, handling optional type variants 
+  (e.g., `int | None`), dynamic payloads, and multi-type property fields.
+
+## Purpose & Architecture
+`randomize_union` is a structural type-aware randomizer decorated with `@value_type_name("union_type")`. 
+It inspects Union variants, isolates `NoneType` from non-null member types, probabilisticly handles nullability, 
+and dispatches generator execution to `get_randomizer` for a randomly selected non-null type branch.
+
+## Design & Implementation Details
+- Decorator Integration: Decorated with `@value_type_name("union_type")`, enabling central `randomize()` 
+  orchestrator to inject target union types seamlessly into `union_type`.
+- Unbound Fallback: Explicitly checks if `union_type` is generic `UnionType`, `Union`, or `Any`, returning `None`.
+- Nullability Handling (`none_probability`): If `type(None)` is present in `get_args(union_type)`, uses a random float 
+  roll (`random.random() < none_probability`) to deterministically yield `None` with configurable probability.
+- Variant Resolution: Non-null variants are resolved into randomizer callables via `get_randomizer(item_type)`. 
+  One generator is chosen uniformly at random using `random.choice(generators)`.
+
+## Default Values & Edge Cases
+- Default: `union_type = UnionType`, `none_probability = 0.3`.
+- Syntax Compatibility: Works with both `typing.Union[int, str]` and Python 3.10+ `int | str` union expressions.
+- Pure Nullable Unions: Requires at least one non-null variant; unions consisting exclusively of `NoneType` trigger validation errors.
+"""

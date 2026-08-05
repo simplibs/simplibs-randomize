@@ -25,3 +25,18 @@ def validate_union_type_is_union(
         context="Validation of union_type origin in randomize_union().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_union_type_is_union Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Type Origin Validation Utility.
+- Purpose: Enforces that `union_type` resolves to a `UnionType` origin in `randomize_union()`.
+- Role in Architecture: Guards union generation configurations against unsupported or non-union type hints.
+
+## Execution Flow & Architecture
+
+1. **Origin Check:** Uses `get_origin(union_type) is UnionType` to evaluate compliance. Returns silently if valid.
+2. **Structured Raising:** If the origin is not `UnionType`, raises a `RandomizeError` wrapping a `TypeError` with precise usage examples.
+"""

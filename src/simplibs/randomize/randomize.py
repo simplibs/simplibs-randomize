@@ -1,53 +1,84 @@
-from typing import Any
-# Outers
-from ...get_randomizer import get_randomizer
-from ...exceptions import RandomizeError
+from typing import Any, Callable
 # Inners
-from ._validations import raise_randomizer_execution_failed, raise_randomizer_not_found
-
+from .get_randomizer import get_randomizer
+from .tools._randomize_validations import (
+    raise_randomizer_execution_failed,
+    raise_randomizer_not_found
+)
 
 
 def randomize(
     value_type: Any = None,
-    **kwargs
+    **kwargs: Any,
 ) -> Any:
-    """Vygeneruje náhodnou hodnotu na základě předaného datového typu.
+    """Generates a random value based on the provided target data type.
 
     Args:
-        value_type: Datový typ, podle kterého se dohledá příslušný randomizér
-            (např. int, str, dict[str, int], atd.).
-        **kwargs: Dodatečné parametry předávané přímo získanému randomizéru.
+        value_type: Target data type hint, class, or type construct
+            (e.g., int, str, dict[str, int], Union[int, str]).
+        **kwargs: Additional keyword parameters passed directly to the resolved randomizer.
 
     Returns:
-        Vygenerovaná náhodná hodnota daného typu, nebo None, pokud byl
-        value_type rovněž None.
+        Generated random value of the target type, or None if value_type is None.
+
+    Raises:
+        RandomizerNotFoundError: If no matching randomizer callable could be resolved.
+        RandomizerExecutionFailedError: If randomizer execution fails unexpectedly.
     """
 
-    # 1. Odfiltrování None hodnoty
+    # 1. Filter out None value input
     if value_type is None:
         return None
 
-    # 2. Získání randomizeru nebo výjimka
+    # 2. Resolve randomizercallable or raise error
     randomizer = get_randomizer(value_type)
     if randomizer is None:
         raise_randomizer_not_found(value_type)
 
-    # 3. Předání typu do kwargs (je-li třeba)
+    # 3. Inject value_type into kwargs via _value_type_name metadata (if present)
     param_name = getattr(randomizer, "_value_type_name", None)
     if param_name is not None:
         # noinspection PyTypeChecker
+        # setdefault guarantees explicit user kwargs take precedence over automatic metadata injection
         kwargs.setdefault(param_name, value_type)
 
-    # 4. Výpočet a vrácení výsledku
+    # 4. Compute and return generated value wrapped in error safety
     try:
         return randomizer(**kwargs)
 
-    # 5. Zpracování případné výjimky
+    # 5. Handle unexpected runtime execution failure
     except Exception as err:
-        # noinspection PyTypeChecker
+        randomizer: Callable[..., Any]
         raise_randomizer_execution_failed(
             value_type=value_type,
             randomizer=randomizer,
             kwargs=kwargs,
             original_exception=err,
         )
+
+
+_DESIGN_NOTES = """
+# randomize Orchestrator Function
+
+## Conceptual Overview
+- Type: High-Level Orchestration & Execution Engine.
+- Purpose: Primary public facade function used to generate random instances/values for target data types.
+- Role in Architecture: Unifies lookup (`get_randomizer`), dynamic parameter injection (`_value_type_name`), 
+  and error wrapping into a single, user-facing execution workflow.
+
+## Execution Flow & Architecture
+
+1. **`None` Guard:** Returns `None` immediately if `value_type` is `None` (no exception raised).
+2. **Resolution Phase:** Invokes `get_randomizer(value_type)`. If no callable is resolved, raises `RandomizerNotFoundError`.
+3. **Metadata Parameter Injection:** Checks if the resolved callable has the `_value_type_name` metadata attribute 
+   attached by the `@value_type_name` decorator. If present, calls `kwargs.setdefault(param_name, value_type)` to 
+   inject the type hint automatically while preserving explicit caller `kwargs`.
+4. **Execution & Exception Wrapping:** Executes `randomizer(**kwargs)` within a `try-except` guard. 
+   Uncaught runtime exceptions during value generation are caught and wrapped into a domain-specific 
+   `RandomizerExecutionFailedError` carrying full diagnostic context (`value_type`, `randomizer`, `kwargs`, `original_exception`).
+
+## Return & Exception Contract
+- **Pass-through return:** Returns `None` only for `value_type=None`.
+- **Throws:** Explicitly raises library exceptions (`RandomizerNotFoundError`, `RandomizerExecutionFailedError`) 
+  when lookups fail or randomizers crash during generation.
+"""

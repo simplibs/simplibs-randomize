@@ -25,3 +25,18 @@ def validate_tuple_type_args_not_empty(
         context="Validation of tuple_type argument count in randomize_tuple().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_tuple_type_args_not_empty Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Argument Count Validation Utility.
+- Purpose: Enforces that a parameterized tuple type hint contains at least one type argument in `randomize_tuple()`.
+- Role in Architecture: Guards tuple generation configurations against empty or unparameterized tuple type annotations.
+
+## Execution Flow & Architecture
+
+1. **Argument Count Check:** Uses `len(get_args(tuple_type)) >= 1` to evaluate compliance. Returns silently if valid.
+2. **Structured Raising:** If no arguments are provided, raises a `RandomizeError` wrapping a `TypeError` with precise usage examples.
+"""

@@ -24,3 +24,18 @@ def validate_dict_type_origin(
         context="Validation of dict_type origin in randomize_dict().",
         exception=TypeError,
     )
+
+
+_DESIGN_NOTES = """
+# validate_dict_type_origin Exception Helper
+
+## Conceptual Overview
+- Type: Conditional Type Origin Validation Utility.
+- Purpose: Enforces that `dict_type` resolves to a Python `dict` origin in `randomize_dict()`.
+- Role in Architecture: Guards dictionary generation configurations against unsupported or non-dictionary type hints.
+
+## Execution Flow & Architecture
+
+1. **Origin Check:** Uses `get_origin(dict_type) is dict` to evaluate compliance. Returns silently if valid.
+2. **Structured Raising:** If the origin is not `dict`, raises a `RandomizeError` wrapping a `TypeError` with precise usage examples.
+"""

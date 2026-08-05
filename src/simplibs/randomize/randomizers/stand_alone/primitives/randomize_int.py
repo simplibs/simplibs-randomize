@@ -13,14 +13,19 @@ def randomize_int(
     max_value: int = 1000
 ) -> int:
     """
-    Vygeneruje náhodné celé číslo v daném rozsahu.
+    Generates a random integer within a specified range.
 
-    Parametry:
-        min_value: dolní hranice (včetně).
-        max_value: horní hranice (včetně).
+    Parameters:
+        min_value (int, optional):
+            Lower bound (inclusive).
+            Defaults to 0.
+        max_value (int, optional):
+            Upper bound (inclusive).
+            Defaults to 1000.
 
-    Návratová hodnota:
-        Náhodný int z intervalu [min_value, max_value].
+    Returns:
+        int:
+            Random integer from the interval [min_value, max_value].
     """
 
     # 1. Validations
@@ -35,3 +40,31 @@ def randomize_int(
 
     # 2. Calculation
     return random.randint(min_value, max_value)
+
+
+_DESIGN_NOTES = """
+# randomize_int
+
+## Conceptual Overview
+- Type: `int` (Integer).
+- Purpose: Represents whole numbers of arbitrary magnitude without fractional 
+  parts.
+- Use Case: Used for discrete counters, database IDs, index selection, 
+  iteration limits, and exact quantity modeling.
+
+## Purpose & Architecture
+`randomize_int` is a stand-alone randomizer designed to generate discrete 
+integers bounded within an inclusive range `[min_value, max_value]`.
+
+## Design & Implementation Details
+- Fast-path Validation: Verifies that both bounds are strictly `int` types 
+  and satisfy `min_value <= max_value`. Delegates to validation functions 
+  only on type mismatch or invalid ordering.
+- Generation Engine: Relies on `random.randint(a, b)` which produces 
+  uniformly distributed integers in the closed range `[a, b]`.
+
+## Default Values & Edge Cases
+- Default: `min_value = 0`, `max_value = 1000`.
+- Equal Bounds (`min_value == max_value`): Always yields `min_value`.
+- Negative Bounds: Fully supports negative integer intervals (e.g., `-100` to `-10`).
+"""
