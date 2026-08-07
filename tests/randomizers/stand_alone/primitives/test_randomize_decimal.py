@@ -3,7 +3,7 @@ from decimal import Decimal
 import pytest
 
 # Target
-from src.simplibs.randomize.randomizers.stand_alone.primitives.randomize_decimal import (
+from simplibs.randomize.randomizers.stand_alone.primitives.randomize_decimal import (
     randomize_decimal
 )
 

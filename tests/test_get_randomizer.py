@@ -2,10 +2,10 @@ import pytest
 from typing import Any, get_origin
 
 # Target
-from src.simplibs.randomize.get_randomizer import get_randomizer
+from simplibs.randomize.get_randomizer import get_randomizer
 
 # Registries
-from src.simplibs.randomize.dictionaries import (
+from simplibs.randomize.dictionaries import (
     GLOBAL_RANDOMIZERS,
     SUBCLASSES_RANDOMIZERS,
 )

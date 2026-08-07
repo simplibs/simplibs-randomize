@@ -1,18 +1,18 @@
 import pytest
 
 # Target
-from src.simplibs.randomize.tools.local_randomizers._helpers.get_random_value import (
+from simplibs.randomize.tools.local_randomizers._helpers.get_random_value import (
     get_random_value
 )
 
 # Local registry class
-from src.simplibs.randomize.tools.local_randomizers.LocalRandomizers import LocalRandomizers
+from simplibs.randomize.tools.local_randomizers.LocalRandomizers import LocalRandomizers
 
 # Global registries
-from src.simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS
+from simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS
 
 # Error types
-from src.simplibs.randomize._randomize_validations import (
+from simplibs.randomize.tools._randomize_validations import (
     raise_randomizer_not_found,
     raise_randomizer_execution_failed,
 )

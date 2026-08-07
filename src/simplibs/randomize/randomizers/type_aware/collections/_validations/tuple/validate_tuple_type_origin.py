@@ -1,4 +1,4 @@
-from typing import Any, get_origin
+from typing import Any, get_origin, Tuple
 # Outers
 from ......exceptions import RandomizeError
 
@@ -8,7 +8,7 @@ def validate_tuple_type_origin(
 ) -> None:
     """Validates that tuple_type has tuple as its origin."""
 
-    if get_origin(tuple_type) is tuple:
+    if get_origin(tuple_type) is tuple or tuple_type in (tuple, Tuple):
         return
 
     raise RandomizeError(

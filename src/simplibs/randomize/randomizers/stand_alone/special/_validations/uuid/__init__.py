@@ -1,6 +1,6 @@
 # Inners
 from .validate_version_is_int import validate_version_is_int
-from .validate_version_is_supported import validate_version_is_supported
+from .validate_version_is_supported import validate_version_is_supported, SUPPORTED_UUID_VERSIONS
 
 
 _DESIGN_NOTES = """

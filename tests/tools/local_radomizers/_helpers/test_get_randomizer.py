@@ -2,15 +2,15 @@ import pytest
 from typing import get_origin
 
 # Target
-from src.simplibs.randomize.tools.local_randomizers._helpers.get_randomizer import (
+from simplibs.randomize.tools.local_randomizers._helpers.get_randomizer import (
     get_randomizer as local_get_randomizer
 )
 
 # Local registry class
-from src.simplibs.randomize.tools.local_randomizers.LocalRandomizers import LocalRandomizers
+from simplibs.randomize.tools.local_randomizers.LocalRandomizers import LocalRandomizers
 
 # Global registries
-from src.simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS, SUBCLASSES_RANDOMIZERS
+from simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS, SUBCLASSES_RANDOMIZERS
 
 
 def setup_function(_):

@@ -1,19 +1,18 @@
 import random
 from typing import Any, get_origin, get_args
 # Outers
-from ....get_randomizer import get_randomizer
 from ....tools.decorator import value_type_name
-# Inners
-from ._validations.list import (
-    validate_list_type_origin,
-    validate_list_type_args_len,
-)
-from ._validations.common import (
+from ..._common_validations import (
     validate_min_length_is_int,
     validate_max_length_is_int,
     validate_min_length_is_non_negative,
     validate_max_length_is_non_negative,
     validate_min_length_le_max_length,
+)
+# Inners
+from ._validations.list import (
+    validate_list_type_origin,
+    validate_list_type_args_len,
 )
 
 
@@ -43,6 +42,7 @@ def randomize_list(
         list[Any]:
             List populated with randomly generated items matching the specified type.
     """
+    from ....get_randomizer import get_randomizer
 
     # 1. Doplnění defaultu
     _list_type = list[str] if list_type is list else list_type
@@ -59,12 +59,11 @@ def randomize_list(
     ):
         validate_list_type_origin(_list_type)
         validate_list_type_args_len(_list_type)
-        func_name = "randomize_list"
-        validate_min_length_is_int(min_length, func_name)
-        validate_max_length_is_int(max_length, func_name)
-        validate_min_length_is_non_negative(min_length, func_name)
-        validate_max_length_is_non_negative(max_length, func_name)
-        validate_min_length_le_max_length(min_length, max_length, func_name)
+        validate_min_length_is_int(min_length, "list")
+        validate_max_length_is_int(max_length, "list")
+        validate_min_length_is_non_negative(min_length, "list")
+        validate_max_length_is_non_negative(max_length, "list")
+        validate_min_length_le_max_length(min_length, max_length, "list")
 
     # 3. Type processing
     (item_type,) = get_args(_list_type)

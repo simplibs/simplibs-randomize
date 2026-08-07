@@ -9,7 +9,7 @@ from .randomize_int import randomize_int
 from .randomize_str import randomize_str
 
 
-ALL_RPRIMITIVES = MappingProxyType({
+ALL_PRIMITIVES = MappingProxyType({
     bool: randomize_bool,
     int: randomize_int,
     float: randomize_float,
@@ -19,7 +19,7 @@ ALL_RPRIMITIVES = MappingProxyType({
 })
 
 __all__ = [
-    "ALL_RPRIMITIVES",
+    "ALL_PRIMITIVES",
     "randomize_bool",
     "randomize_bytes",
     "randomize_decimal",
@@ -38,7 +38,7 @@ Provides stand-alone randomizer functions for core Python primitive data types a
 It encapsulates leaf-level generation logic and exports an immutable type-to-randomizer mapping.
 
 ## Immutable Registry Design
-The mapping `ALL_RPRIMITIVES` is wrapped inside a `types.MappingProxyType`. This ensures the 
+The mapping `ALL_PRIMITIVES` is wrapped inside a `types.MappingProxyType`. This ensures the 
 default primitive type mappings are strictly read-only and protected against runtime mutation 
 or accidental side effects from outer modules.
 
@@ -46,7 +46,7 @@ or accidental side effects from outer modules.
 
 | Component           | Type             | Description                                                                     |
 | :------------------ | :--------------- | :------------------------------------------------------------------------------ |
-| `ALL_RPRIMITIVES`   | `MappingProxyType` | Read-only registry mapping native primitive types to their generator functions. |
+| `ALL_PRIMITIVES`   | `MappingProxyType` | Read-only registry mapping native primitive types to their generator functions. |
 | `randomize_bool`    | Function         | Generates random boolean values with optional probability weights.             |
 | `randomize_bytes`   | Function         | Generates random byte strings of specified length range.                        |
 | `randomize_decimal` | Function         | Generates random fixed-point `Decimal` instances within bounded range.          |

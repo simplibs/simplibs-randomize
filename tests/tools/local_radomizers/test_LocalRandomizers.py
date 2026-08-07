@@ -1,10 +1,10 @@
 import pytest
 
 # Target
-from src.simplibs.randomize.tools.local_randomizers.LocalRandomizers import LocalRandomizers
+from simplibs.randomize.tools.local_randomizers.LocalRandomizers import LocalRandomizers
 
 # Global registries
-from src.simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS
+from simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS
 
 
 def setup_function(_):
@@ -87,7 +87,7 @@ def test_local_randomizers_get_random_value_kwargs_forwarding():
 # 4) get_random_value — value_type_name decorator
 # ---------------------------------------------------------
 
-from src.simplibs.randomize.tools.value_type_name import value_type_name
+from simplibs.randomize.tools.value_type_name import value_type_name
 
 def test_local_randomizers_get_random_value_value_type_name_injected():
     lr = LocalRandomizers()

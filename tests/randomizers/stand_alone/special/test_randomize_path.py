@@ -3,7 +3,7 @@ import pytest
 from pathlib import Path
 
 # Target
-from src.simplibs.randomize.randomizers.stand_alone.special.randomize_path import (
+from simplibs.randomize.randomizers.stand_alone.special.randomize_path import (
     randomize_path
 )
 

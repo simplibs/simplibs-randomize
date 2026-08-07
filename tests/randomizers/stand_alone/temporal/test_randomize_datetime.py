@@ -3,7 +3,7 @@ import pytest
 from datetime import datetime, timedelta
 
 # Target
-from src.simplibs.randomize.randomizers.stand_alone.temporal.randomize_datetime import (
+from simplibs.randomize.randomizers.stand_alone.temporal.randomize_datetime import (
     randomize_datetime
 )
 

@@ -1,7 +1,7 @@
 from types import MappingProxyType
 # Inners
 from .primitives import (
-    ALL_RPRIMITIVES,
+    ALL_PRIMITIVES,
     randomize_bool,
     randomize_bytes,
     randomize_decimal,
@@ -24,7 +24,7 @@ from .temporal import (
 
 
 ALL_STAND_ALONE = MappingProxyType({
-    **ALL_RPRIMITIVES,
+    **ALL_PRIMITIVES,
     **ALL_TEMPORAL,
     **ALL_SPECIAL,
 })
@@ -33,7 +33,7 @@ __all__ = [
     # Aggregated Registry
     "ALL_STAND_ALONE",
     # Primitives
-    "ALL_RPRIMITIVES",
+    "ALL_PRIMITIVES",
     "randomize_bool",
     "randomize_bytes",
     "randomize_decimal",
@@ -62,7 +62,7 @@ Serves as the centralized aggregation gateway for all stand-alone scalar randomi
 read-only registries into `ALL_STAND_ALONE` and re-exports all individual functions.
 
 ## Immutable Registry Design
-The consolidated mapping `ALL_STAND_ALONE` combines `ALL_RPRIMITIVES`, `ALL_TEMPORAL`, 
+The consolidated mapping `ALL_STAND_ALONE` combines `ALL_PRIMITIVES`, `ALL_TEMPORAL`, 
 and `ALL_SPECIAL` into a single `types.MappingProxyType`. This guarantees that the aggregated 
 standalone randomizer dispatch dictionary remains completely immutable at runtime.
 

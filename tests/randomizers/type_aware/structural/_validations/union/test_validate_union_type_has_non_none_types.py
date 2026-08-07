@@ -1,25 +1,64 @@
-from typing import Any, get_args
-# Outers
-from ......exceptions import RandomizeError
+import pytest
+from typing import Any, Union
+from types import NoneType
+
+# Test tools
+from simplibs.exception.testing import (
+    assert_function_valid_input,
+    assert_exception_function,
+)
+# Tested file
+from simplibs.randomize.randomizers.type_aware.structural._validations.union import (
+    validate_union_type_has_non_none_types
+)
+# Exception
+from simplibs.randomize.exceptions import RandomizeError
 
 
-def validate_union_type_has_non_none_types(
-    union_type: Any
-) -> None:
-    """Validates that union_type contains at least one non-None type."""
+# ---------------------------------------------------------
+# 1) Test for happy path
+# ---------------------------------------------------------
 
-    args = get_args(union_type)
+@pytest.mark.parametrize(
+    "union_type",
+    [
+        int | None,
+        Union[str, None],
+        int | str,
+    ],
+)
+def test_valid_values(subtests, union_type) -> None:
+    """Test happy path when union_type contains at least one non-None type."""
 
-    non_none_types = [
-        item_type
-        for item_type in args
-        if item_type is not type(None)
-    ]
+    assert_function_valid_input(
+        subtests,
+        validate_union_type_has_non_none_types,
+        valid_params=(union_type,),
+        verbose=False
+    )
 
-    if len(non_none_types) >= 1:
-        return
 
-    raise RandomizeError(
+# ---------------------------------------------------------
+# 2) Test for negative path
+# ---------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "union_type",
+    [
+        NoneType | None,
+        Union[NoneType, None],
+    ],
+)
+def test_invalid_values(subtests, union_type) -> None:
+    """Test that union_type containing only None raises RandomizeError."""
+
+    assert_exception_function(
+        subtests,
+        validate_union_type_has_non_none_types,
+
+        invalid_params=(union_type,),
+        exception_type=RandomizeError,
+
         error_name="NO GENERATABLE TYPES",
         label="union_type",
         value=union_type,
@@ -31,4 +70,6 @@ def validate_union_type_has_non_none_types(
         ),
         context="Validation of union_type generatable types in randomize_union().",
         exception=ValueError,
+
+        verbose=False
     )

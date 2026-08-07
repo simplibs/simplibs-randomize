@@ -1,4 +1,4 @@
-from typing import Any, get_origin
+from typing import Any, get_origin, Union
 from types import UnionType
 # Outers
 from ......exceptions import RandomizeError
@@ -9,7 +9,8 @@ def validate_union_type_is_union(
 ) -> None:
     """Validates that union_type is a Union type."""
 
-    if get_origin(union_type) is UnionType:
+    origin = get_origin(union_type)
+    if origin is UnionType or origin is Union or union_type is Union:
         return
 
     raise RandomizeError(

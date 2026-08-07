@@ -2,9 +2,9 @@ import pytest
 from collections.abc import Mapping
 
 # Target
-from src.simplibs.randomize.tools.extract_type_and_kwargs import extract_type_and_kwargs
+from simplibs.randomize.tools.bulk_processor._helpers.extract_type_and_kwargs import extract_type_and_kwargs
 
-# Kwargs (jen pro test, nebudeme testovat její interní logiku)
+# Kwargs (jen pro test, nebudeme testovat její interní logiku)# Test tools
 from simplibs.exception.testing import Kwargs
 
 

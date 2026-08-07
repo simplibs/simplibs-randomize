@@ -8,7 +8,7 @@ def validate_literal_type_is_literal(
 ) -> None:
     """Validates that literal_type is a Literal type."""
 
-    if get_origin(literal_type) is Literal:
+    if literal_type is Literal or get_origin(literal_type) is Literal:
         return
 
     raise RandomizeError(

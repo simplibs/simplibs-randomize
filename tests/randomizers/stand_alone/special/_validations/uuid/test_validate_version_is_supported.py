@@ -1,28 +1,77 @@
-# Outers
-from ......exceptions import RandomizeError
+import pytest
+# Test tools
+from simplibs.exception.testing import (
+    assert_function_valid_input,
+    assert_exception_function,
+)
+# Tested file
+from simplibs.randomize.randomizers.stand_alone.special._validations.uuid import (
+    validate_version_is_supported,
+    SUPPORTED_UUID_VERSIONS,
+)
+# Exception
+from simplibs.randomize.exceptions import RandomizeError
 
-SUPPORTED_UUID_VERSIONS: tuple[int, ...] = (4,)
+
+# ---------------------------------------------------------
+# 1) Test for happy path
+# ---------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "valid_value",
+    list(SUPPORTED_UUID_VERSIONS),
+)
+def test_valid_value(subtests, valid_value) -> None:
+    """Test happy path for supported UUID versions."""
+
+    assert_function_valid_input(
+        subtests,
+        validate_version_is_supported,
+        valid_params=(valid_value,),
+        verbose=False
+    )
 
 
-def validate_version_is_supported(
-    version: int
-) -> None:
-    """Validates that version is a supported UUID version."""
+# ---------------------------------------------------------
+# 2) Test for negative path
+# ---------------------------------------------------------
 
-    if version in SUPPORTED_UUID_VERSIONS:
+@pytest.mark.parametrize(
+    "invalid_value",
+    [
+        1,
+        2,
+        3,
+        5,
+        0,
+        -4,
+    ],
+)
+def test_invalid_value(subtests, invalid_value) -> None:
+    """Test that unsupported UUID versions raise RandomizeError."""
+    # Ensure our test invalid values are actually not in SUPPORTED_UUID_VERSIONS
+    if invalid_value in SUPPORTED_UUID_VERSIONS:
         return
 
     supported_str = ", ".join(map(str, SUPPORTED_UUID_VERSIONS))
 
-    raise RandomizeError(
+    assert_exception_function(
+        subtests,
+        validate_version_is_supported,
+
+        invalid_params=(invalid_value,),
+        exception_type=RandomizeError,
+
         error_name="UNSUPPORTED UUID VERSION",
         label="version",
-        value=version,
-        problem=f"UUID version {version} is not supported.",
+        value=invalid_value,
+        problem=f"UUID version {invalid_value} is not supported.",
         expected=f"A supported UUID version integer (currently: {supported_str}).",
         how_to_fix=(
             f"Pass a supported UUID version (e.g., version=4).",
         ),
         context="Validation of 'version' value in randomize_uuid().",
         exception=ValueError,
+
+        verbose=False
     )

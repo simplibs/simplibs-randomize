@@ -1,7 +1,7 @@
 # Inners
 from .bulk_processor import bulk_randomizer
 from .decorator import value_type_name
-from .local_radomizers import LocalRandomizers
+from .local_randomizers import LocalRandomizers
 
 
 __all__ = [

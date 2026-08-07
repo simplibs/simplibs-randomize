@@ -1,30 +1,36 @@
-from collections.abc import Mapping
+import pytest
 from typing import Any
-# Outers
-from .....exceptions import RandomizeError
+# Test tools
+from simplibs.exception.testing import assert_exception_function
+# Tested file
+from simplibs.randomize.tools.bulk_processor._helpers._validations import (
+    raise_not_all_keys_are_str
+)
+# Exception
+from simplibs.randomize.exceptions import RandomizeError
 
 
-def raise_not_all_keys_are_str(
-    item: Any,
-) -> None:
-    """Vyvolá výjimku oznamující, že ne všechny klíče v kwargs slovníku jsou typu str.
+# ---------------------------------------------------------
+# Test for negative path
+# ---------------------------------------------------------
 
-    Args:
-        item: Původní položka zadání (tuple ve tvaru (value_type, kwargs_mapping)).
-    """
-    # 1. Extrakce neplatných klíčů pro přesný výpis v chybě
-    invalid_keys = []
-    if isinstance(item, tuple) and len(item) == 2 and isinstance(item[1], Mapping):
-        invalid_keys = [
-            f"'{k}' ({type(k).__name__})"
-            for k in item[1].keys()
-            if not isinstance(k, str)
-        ]
+@pytest.mark.parametrize(
+    "item, invalid_keys_str",
+    [
+        ((int, {1: "one", "valid": 2}), "'1' (int)"),
+        ((str, {True: "bool_key", None: "none_key"}), "'True' (bool), 'None' (NoneType)"),
+    ],
+)
+def test_raise_not_all_keys_are_str(subtests, item, invalid_keys_str) -> None:
+    """Test that raise_not_all_keys_are_str raises RandomizeError with expected attributes."""
 
-    invalid_keys_str = ", ".join(invalid_keys) if invalid_keys else "unknown non-string keys"
+    assert_exception_function(
+        subtests,
+        raise_not_all_keys_are_str,
 
-    # 2. Vyvolání strukturované výjimky
-    raise RandomizeError(
+        invalid_params=(item,),
+        exception_type=RandomizeError,
+
         error_name="INVALID KWARGS KEY TYPE IN BULK SPECIFICATION",
         label="item",
         value=item,
@@ -42,4 +48,6 @@ def raise_not_all_keys_are_str(
         ),
         context="Validation of keyword argument parameters inside bulk randomization item configuration.",
         exception=TypeError,
+
+        verbose=False
     )

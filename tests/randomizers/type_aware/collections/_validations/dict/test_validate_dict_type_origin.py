@@ -1,17 +1,68 @@
-from typing import Any, get_origin
-# Outers
-from ......exceptions import RandomizeError
+import pytest
+from typing import Any, Dict, List, Set
+# Test tools
+from simplibs.exception.testing import (
+    assert_function_valid_input,
+    assert_exception_function,
+)
+# Tested file
+from simplibs.randomize.randomizers.type_aware.collections._validations.dict import (
+    validate_dict_type_origin
+)
+# Exception
+from simplibs.randomize.exceptions import RandomizeError
 
 
-def validate_dict_type_origin(
-    dict_type: Any
-) -> None:
-    """Validates that dict_type has dict as its origin."""
+# ---------------------------------------------------------
+# 1) Test for happy path
+# ---------------------------------------------------------
 
-    if get_origin(dict_type) is dict:
-        return
+@pytest.mark.parametrize(
+    "dict_type",
+    [
+        dict[str, int],
+        Dict[str, Any],
+        dict[int, str],
+        dict,
+        Dict,
+    ],
+)
+def test_valid_values(subtests, dict_type) -> None:
+    """Test happy path when dict_type has dict as its origin."""
 
-    raise RandomizeError(
+    assert_function_valid_input(
+        subtests,
+        validate_dict_type_origin,
+        valid_params=(dict_type,),
+        verbose=False
+    )
+
+
+# ---------------------------------------------------------
+# 2) Test for negative path
+# ---------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "dict_type",
+    [
+        list[str],
+        List[int],
+        set[str],
+        Set[Any],
+        int,
+        str,
+    ],
+)
+def test_invalid_values(subtests, dict_type) -> None:
+    """Test that dict_type without dict origin raises RandomizeError."""
+
+    assert_exception_function(
+        subtests,
+        validate_dict_type_origin,
+
+        invalid_params=(dict_type,),
+        exception_type=RandomizeError,
+
         error_name="INVALID TARGET TYPE",
         label="dict_type",
         value=dict_type,
@@ -23,4 +74,6 @@ def validate_dict_type_origin(
         ),
         context="Validation of dict_type origin in randomize_dict().",
         exception=TypeError,
+
+        verbose=False
     )

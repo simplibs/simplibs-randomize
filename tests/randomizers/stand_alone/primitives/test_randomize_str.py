@@ -3,7 +3,7 @@ import pytest
 import string
 
 # Target
-from src.simplibs.randomize.randomizers.stand_alone.primitives.randomize_str import (
+from simplibs.randomize.randomizers.stand_alone.primitives.randomize_str import (
     randomize_str
 )
 

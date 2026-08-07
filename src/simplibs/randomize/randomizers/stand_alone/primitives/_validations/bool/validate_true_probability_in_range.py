@@ -1,5 +1,5 @@
 # Outers
-from .....exceptions import RandomizeError
+from ......exceptions import RandomizeError
 
 
 def validate_true_probability_in_range(

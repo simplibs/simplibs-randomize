@@ -1,7 +1,5 @@
 from typing import Any
 from random import choice
-# Outers
-from ...get_randomizer import get_randomizer
 # Inners
 from ._validations import validate_choices
 
@@ -27,6 +25,7 @@ def randomize_any(
         Any:
             Randomly generated value based on one of the selected choices.
     """
+    from ...get_randomizer import get_randomizer
 
     # 1. Validation
     if validate:

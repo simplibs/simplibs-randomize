@@ -2,13 +2,13 @@ import pytest
 import random
 
 # Target
-from src.simplibs.randomize.randomizers.special.randomize_any import randomize_any
+from simplibs.randomize.randomizers.meta_types.randomize_any import randomize_any
 
 # Registries
-from src.simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS
+from simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS
 
 # get_randomizer (budeme monkeypatchovat)
-from src.simplibs.randomize.get_randomizer import get_randomizer
+from simplibs.randomize.get_randomizer import get_randomizer
 
 
 def setup_function(_):

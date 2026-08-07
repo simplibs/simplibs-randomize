@@ -1,12 +1,12 @@
 import pytest
 
 # Target
-from src.simplibs.randomize.tools.local_randomizers._helpers.process_bulk import (
+from simplibs.randomize.tools.local_randomizers._helpers.process_bulk import (
     process_bulk
 )
 
 # Dependency used inside process_bulk
-from src.simplibs.randomize.tools.local_randomizers._helpers._process_methods import (
+from simplibs.randomize.tools.local_randomizers._helpers._process_methods import (
     _process_methods
 )
 

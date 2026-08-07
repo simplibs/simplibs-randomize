@@ -1,16 +1,16 @@
 import pytest
 
 # Target
-from src.simplibs.randomize.randomize.randomize import randomize
+from simplibs.randomize.randomize.randomize import randomize
 
 # Registries
-from src.simplibs.randomize.dictionaries import (
+from simplibs.randomize.dictionaries import (
     GLOBAL_RANDOMIZERS,
     SUBCLASSES_RANDOMIZERS,
 )
 
 # Exceptions
-from src.simplibs.randomize.exceptions import RandomizeError
+from simplibs.randomize.exceptions import RandomizeError
 
 
 def setup_function(_):

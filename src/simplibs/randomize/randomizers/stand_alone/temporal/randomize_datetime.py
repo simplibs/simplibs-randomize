@@ -1,7 +1,7 @@
 import random
 from datetime import datetime, timedelta
 # Inners
-from ._validations.datetime import (
+from ._validations.common_date_datetime import (
     validate_start_is_datetime,
     validate_end_is_datetime,
     validate_start_le_end,
@@ -35,9 +35,9 @@ def randomize_datetime(
         and type(end) is datetime
         and start <= end
     ):
-        validate_start_is_datetime(start)
-        validate_end_is_datetime(end)
-        validate_start_le_end(start, end)
+        validate_start_is_datetime(start, "datetime")
+        validate_end_is_datetime(end, "datetime")
+        validate_start_le_end(start, end, "datetime")
 
     # 2. Calculation
     total_seconds = int((end - start).total_seconds())

@@ -1,4 +1,4 @@
-from typing import Any, get_origin
+from typing import Any, get_origin, List
 # Outers
 from ......exceptions import RandomizeError
 
@@ -8,7 +8,7 @@ def validate_list_type_origin(
 ) -> None:
     """Validates that list_type has list as its origin."""
 
-    if get_origin(list_type) is list:
+    if get_origin(list_type) is list or list_type in (list, List):
         return
 
     raise RandomizeError(

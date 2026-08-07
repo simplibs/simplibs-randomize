@@ -1,11 +1,13 @@
 import random
 # Inners
 from ._validations.float import (
+    validate_ndigits_is_int,
+    validate_ndigits_is_non_negative,
+)
+from ._validations.common_decimal_foat_int import (
     validate_min_value_is_numeric,
     validate_max_value_is_numeric,
     validate_min_value_le_max_value,
-    validate_ndigits_is_int,
-    validate_ndigits_is_non_negative,
 )
 
 
@@ -42,9 +44,9 @@ def randomize_float(
         and min_value <= max_value
         and ndigits >= 0
     ):
-        validate_min_value_is_numeric(min_value)
-        validate_max_value_is_numeric(max_value)
-        validate_min_value_le_max_value(min_value, max_value)
+        validate_min_value_is_numeric(min_value, "float")
+        validate_max_value_is_numeric(max_value, "float")
+        validate_min_value_le_max_value(min_value, max_value, "float")
         validate_ndigits_is_int(ndigits)
         validate_ndigits_is_non_negative(ndigits)
 

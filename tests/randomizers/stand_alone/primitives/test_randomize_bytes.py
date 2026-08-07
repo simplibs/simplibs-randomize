@@ -2,7 +2,7 @@ import random
 import pytest
 
 # Target
-from src.simplibs.randomize.randomizers.stand_alone.primitives.randomize_bytes import (
+from simplibs.randomize.randomizers.stand_alone.primitives.randomize_bytes import (
     randomize_bytes
 )
 

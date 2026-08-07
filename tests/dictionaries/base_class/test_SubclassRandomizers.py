@@ -1,12 +1,12 @@
 import pytest
 
 # Target
-from src.simplibs.randomize.dictionaries.base_class.SubclassRandomizers import (
+from simplibs.randomize.dictionaries.base_class.SubclassRandomizers import (
     SubclassRandomizers
 )
 
 # Validations used inside SubclassRandomizers
-from src.simplibs.randomize.dictionaries.base_class._validations import (
+from simplibs.randomize.dictionaries.base_class._validations import (
     raise_subclass_key_is_not_a_type,
 )
 

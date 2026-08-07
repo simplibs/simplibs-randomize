@@ -1,17 +1,68 @@
-from typing import Any, get_origin
-# Outers
-from ......exceptions import RandomizeError
+import pytest
+from typing import Any, Dict, List, Tuple
+# Test tools
+from simplibs.exception.testing import (
+    assert_function_valid_input,
+    assert_exception_function,
+)
+# Tested file
+from simplibs.randomize.randomizers.type_aware.collections._validations.tuple import (
+    validate_tuple_type_origin
+)
+# Exception
+from simplibs.randomize.exceptions import RandomizeError
 
 
-def validate_tuple_type_origin(
-    tuple_type: Any
-) -> None:
-    """Validates that tuple_type has tuple as its origin."""
+# ---------------------------------------------------------
+# 1) Test for happy path
+# ---------------------------------------------------------
 
-    if get_origin(tuple_type) is tuple:
-        return
+@pytest.mark.parametrize(
+    "tuple_type",
+    [
+        tuple[str],
+        Tuple[Any],
+        tuple[int, float, str],
+        tuple,
+        Tuple,
+    ],
+)
+def test_valid_values(subtests, tuple_type) -> None:
+    """Test happy path when tuple_type has tuple as its origin."""
 
-    raise RandomizeError(
+    assert_function_valid_input(
+        subtests,
+        validate_tuple_type_origin,
+        valid_params=(tuple_type,),
+        verbose=False
+    )
+
+
+# ---------------------------------------------------------
+# 2) Test for negative path
+# ---------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "tuple_type",
+    [
+        list[str],
+        List[Any],
+        dict[str, int],
+        Dict[str, Any],
+        int,
+        str,
+    ],
+)
+def test_invalid_values(subtests, tuple_type) -> None:
+    """Test that tuple_type without tuple origin raises RandomizeError."""
+
+    assert_exception_function(
+        subtests,
+        validate_tuple_type_origin,
+
+        invalid_params=(tuple_type,),
+        exception_type=RandomizeError,
+
         error_name="INVALID TARGET TYPE",
         label="tuple_type",
         value=tuple_type,
@@ -23,4 +74,6 @@ def validate_tuple_type_origin(
         ),
         context="Validation of tuple_type origin in randomize_tuple().",
         exception=TypeError,
+
+        verbose=False
     )

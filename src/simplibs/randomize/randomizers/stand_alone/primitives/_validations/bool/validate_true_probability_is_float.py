@@ -1,6 +1,6 @@
 from typing import Any
 # Outers
-from .....exceptions import RandomizeError
+from ......exceptions import RandomizeError
 
 
 def validate_true_probability_is_float(

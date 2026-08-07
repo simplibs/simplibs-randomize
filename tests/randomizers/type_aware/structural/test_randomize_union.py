@@ -4,15 +4,15 @@ from typing import Any, Union, get_args
 from types import UnionType
 
 # Target
-from src.simplibs.randomize.randomizers.type_aware.special.randomize_union import (
+from simplibs.randomize.randomizers.type_aware.special.randomize_union import (
     randomize_union
 )
 
 # Registries
-from src.simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS
+from simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS
 
 # get_randomizer (budeme monkeypatchovat)
-from src.simplibs.randomize.get_randomizer import get_randomizer
+from simplibs.randomize.get_randomizer import get_randomizer
 
 
 def setup_function(_):

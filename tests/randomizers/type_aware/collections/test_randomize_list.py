@@ -3,15 +3,15 @@ import pytest
 from typing import Any
 
 # Target
-from src.simplibs.randomize.randomizers.type_aware.collections.randomize_list import (
+from simplibs.randomize.randomizers.type_aware.collections.randomize_list import (
     randomize_list
 )
 
 # Registries
-from src.simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS
+from simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS
 
 # get_randomizer (budeme monkeypatchovat)
-from src.simplibs.randomize.get_randomizer import get_randomizer
+from simplibs.randomize.get_randomizer import get_randomizer
 
 
 def setup_function(_):

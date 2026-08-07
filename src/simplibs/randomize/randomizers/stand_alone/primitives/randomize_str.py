@@ -1,12 +1,15 @@
 import random
 import string
-# Inners
-from ._validations.str import (
+# Outers
+from ..._common_validations import (
     validate_min_length_is_int,
     validate_max_length_is_int,
     validate_min_length_is_non_negative,
     validate_max_length_is_non_negative,
     validate_min_length_le_max_length,
+)
+# Inners
+from ._validations.str import (
     validate_alphabet_is_str,
     validate_alphabet_is_not_empty,
 )
@@ -47,11 +50,11 @@ def randomize_str(
         and min_length <= max_length
         and len(alphabet) > 0
     ):
-        validate_min_length_is_int(min_length)
-        validate_max_length_is_int(max_length)
-        validate_min_length_is_non_negative(min_length)
-        validate_max_length_is_non_negative(max_length)
-        validate_min_length_le_max_length(min_length, max_length)
+        validate_min_length_is_int(min_length, "str")
+        validate_max_length_is_int(max_length, "str")
+        validate_min_length_is_non_negative(min_length, "str")
+        validate_max_length_is_non_negative(max_length, "str")
+        validate_min_length_le_max_length(min_length, max_length, "str")
         validate_alphabet_is_str(alphabet)
         validate_alphabet_is_not_empty(alphabet)
 

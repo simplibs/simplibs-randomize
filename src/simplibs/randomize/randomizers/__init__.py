@@ -7,7 +7,7 @@ from .meta_types import (
 )
 from .stand_alone import (
     ALL_STAND_ALONE,
-    ALL_RPRIMITIVES,
+    ALL_PRIMITIVES,
     ALL_SPECIAL,
     ALL_TEMPORAL,
     randomize_bool,
@@ -52,7 +52,7 @@ __all__ = [
     "randomize_any",
     # Stand-Alone Aggregated & Category Registries
     "ALL_STAND_ALONE",
-    "ALL_RPRIMITIVES",
+    "ALL_PRIMITIVES",
     "ALL_SPECIAL",
     "ALL_TEMPORAL",
     # Stand-Alone Functions
@@ -87,14 +87,14 @@ _DESIGN_NOTES = """
 # Default Randomizers Master Aggregation Gateway
 
 ## Purpose
-Serves as the top-level master aggregation gateway for all built-in default randomizers 
-(meta-types, standalone scalars, and type-aware structural/collection generators). 
-It merges all category-level mapping proxies into the master dictionary `ALL_DEFAULT` 
+Serves as the top-level master aggregation gateway for all built-in default randomizers
+(meta-types, standalone scalars, and type-aware structural/collection generators).
+It merges all category-level mapping proxies into the master dictionary `ALL_DEFAULT`
 and re-exports all leaf-level randomizers in a unified public interface.
 
 ## Immutable Master Registry Design
-The consolidated dictionary `ALL_DEFAULT` combines `ALL_META_TYPES`, `ALL_STAND_ALONE`, 
-and `ALL_TYPE_AWARE` into a single, top-level `types.MappingProxyType`. This ensures the entire 
+The consolidated dictionary `ALL_DEFAULT` combines `ALL_META_TYPES`, `ALL_STAND_ALONE`,
+and `ALL_TYPE_AWARE` into a single, top-level `types.MappingProxyType`. This ensures the entire
 default type-to-randomizer lookup map is completely immutable at runtime.
 
 ## Consolidated Exported Registry

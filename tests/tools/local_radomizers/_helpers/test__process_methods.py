@@ -1,14 +1,14 @@
 import pytest
 
 # Target
-from src.simplibs.randomize.tools.local_randomizers._helpers._process_methods import (
+from simplibs.randomize.tools.local_randomizers._helpers._process_methods import (
     _process_methods
 )
 
 # Dependency
-from src.simplibs.randomize.tools.bulk_processor._helpers import extract_type_and_kwargs
+from simplibs.randomize.tools.bulk_processor._helpers import extract_type_and_kwargs
 
-# Kwargs (jen jako Mapping)
+# Kwargs (jen jako Mapping)# Test tools
 from simplibs.exception.testing import Kwargs
 
 

@@ -3,7 +3,7 @@ import pytest
 from typing import Any, Literal, get_args
 
 # Target
-from src.simplibs.randomize.randomizers.type_aware.special.randomize_literal import (
+from simplibs.randomize.randomizers.type_aware.special.randomize_literal import (
     randomize_literal
 )
 
@@ -72,7 +72,7 @@ def test_randomize_literal_value_type_name_injected():
         return literal_type
 
     # monkeypatch registr
-    from src.simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS
+    from simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS
     GLOBAL_RANDOMIZERS.clear()
     GLOBAL_RANDOMIZERS[str] = fake_randomizer
 

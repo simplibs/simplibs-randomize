@@ -1,7 +1,7 @@
 import random
 from datetime import date, timedelta
 # Inners
-from ._validations.date import (
+from ._validations.common_date_datetime import (
     validate_start_is_date,
     validate_end_is_date,
     validate_start_le_end,
@@ -35,9 +35,9 @@ def randomize_date(
         and type(end) is date
         and start <= end
     ):
-        validate_start_is_date(start)
-        validate_end_is_date(end)
-        validate_start_le_end(start, end)
+        validate_start_is_date(start, "date")
+        validate_end_is_date(end, "date")
+        validate_start_le_end(start, end, "date")
 
     # 2. Calculation
     delta = end - start

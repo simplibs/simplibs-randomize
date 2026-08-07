@@ -2,7 +2,7 @@ import uuid
 import pytest
 
 # Target
-from src.simplibs.randomize.randomizers.stand_alone.special.randomize_uuid import (
+from simplibs.randomize.randomizers.stand_alone.special.randomize_uuid import (
     randomize_uuid
 )
 

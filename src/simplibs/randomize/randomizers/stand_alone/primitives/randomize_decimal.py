@@ -2,11 +2,13 @@ import random
 from decimal import Decimal
 # Inners
 from ._validations.decimal import (
+    validate_exponent_is_int,
+    validate_exponent_is_non_positive,
+)
+from ._validations.common_decimal_foat_int import (
     validate_min_value_is_numeric,
     validate_max_value_is_numeric,
     validate_min_value_le_max_value,
-    validate_exponent_is_int,
-    validate_exponent_is_non_positive,
 )
 
 
@@ -44,9 +46,9 @@ def randomize_decimal(
         and min_value <= max_value
         and exponent <= 0
     ):
-        validate_min_value_is_numeric(min_value)
-        validate_max_value_is_numeric(max_value)
-        validate_min_value_le_max_value(min_value, max_value)
+        validate_min_value_is_numeric(min_value, "decimal")
+        validate_max_value_is_numeric(max_value, "decimal")
+        validate_min_value_le_max_value(min_value, max_value, "decimal")
         validate_exponent_is_int(exponent)
         validate_exponent_is_non_positive(exponent)
 

@@ -1,7 +1,4 @@
 from typing import Any
-# Outers
-from ....get_randomizer import get_randomizer
-from ....randomize import randomize
 # Inners
 from .extract_type_and_kwargs import extract_type_and_kwargs
 
@@ -21,6 +18,8 @@ def process_item(
     Returns:
         Resolved randomizer callable if get_randomizers is True; otherwise the generated random value.
     """
+    from ....get_randomizer import get_randomizer
+    from ....randomize import randomize
 
     # 1. Normalize item into value_type and keyword arguments mapping
     value_type, kwargs = extract_type_and_kwargs(item)

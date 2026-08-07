@@ -2,7 +2,6 @@ import random
 from typing import Any, get_origin, get_args, Union
 from types import UnionType
 # Outers
-from ....get_randomizer import get_randomizer
 from ....tools.decorator import value_type_name
 # Inners
 from ._validations.union import (
@@ -35,6 +34,7 @@ def randomize_union(
         Any:
             Randomly generated value matching one of the union variants, or None.
     """
+    from ....get_randomizer import get_randomizer
 
     # 1. Fallback pro nezadaný / obecný UnionType
     if union_type in (UnionType, Union, Any):

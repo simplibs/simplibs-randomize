@@ -1,4 +1,4 @@
-from typing import Any, get_origin
+from typing import Any, get_origin, Dict
 # Outers
 from ......exceptions import RandomizeError
 
@@ -8,7 +8,7 @@ def validate_dict_type_origin(
 ) -> None:
     """Validates that dict_type has dict as its origin."""
 
-    if get_origin(dict_type) is dict:
+    if get_origin(dict_type) is dict or dict_type in (dict, Dict):
         return
 
     raise RandomizeError(

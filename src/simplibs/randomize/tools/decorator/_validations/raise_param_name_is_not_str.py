@@ -1,6 +1,6 @@
 from typing import Any, Callable
 # Outers
-from ...exceptions import RandomizeError
+from ....exceptions import RandomizeError
 
 
 def raise_param_name_is_not_str(

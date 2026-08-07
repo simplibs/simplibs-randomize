@@ -1,7 +1,6 @@
 from typing import Any
 # Outers
 from ....exceptions import RandomizeError
-from ....dictionaries import GLOBAL_RANDOMIZERS
 
 
 def validate_choices(
@@ -10,6 +9,8 @@ def validate_choices(
     """Validates that all passed candidate choices are registered in GLOBAL_RANDOMIZERS."""
     if not choices:
         return
+
+    from ....dictionaries import GLOBAL_RANDOMIZERS
 
     unknown_types = tuple(
         item

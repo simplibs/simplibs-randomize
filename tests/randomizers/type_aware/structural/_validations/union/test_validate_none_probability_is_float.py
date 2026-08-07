@@ -1,17 +1,66 @@
+import pytest
 from typing import Any
-# Outers
-from ......exceptions import RandomizeError
+# Test tools
+from simplibs.exception.testing import (
+    assert_function_valid_input,
+    assert_exception_function,
+)
+# Tested file
+from simplibs.randomize.randomizers.type_aware.structural._validations.union import (
+    validate_none_probability_is_float
+)
+# Exception
+from simplibs.randomize.exceptions import RandomizeError
 
 
-def validate_none_probability_is_float(
-    none_probability: Any
-) -> None:
-    """Validates that none_probability is a float."""
+# ---------------------------------------------------------
+# 1) Test for happy path
+# ---------------------------------------------------------
 
-    if type(none_probability) is float:
-        return
+@pytest.mark.parametrize(
+    "none_probability",
+    [
+        0.0,
+        0.5,
+        1.0,
+        0.123,
+    ],
+)
+def test_valid_values(subtests, none_probability) -> None:
+    """Test happy path when none_probability is a float."""
 
-    raise RandomizeError(
+    assert_function_valid_input(
+        subtests,
+        validate_none_probability_is_float,
+        valid_params=(none_probability,),
+        verbose=False
+    )
+
+
+# ---------------------------------------------------------
+# 2) Test for negative path
+# ---------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "none_probability",
+    [
+        0,
+        1,
+        "0.5",
+        None,
+        True,
+    ],
+)
+def test_invalid_values(subtests, none_probability) -> None:
+    """Test that non-float none_probability raises RandomizeError."""
+
+    assert_exception_function(
+        subtests,
+        validate_none_probability_is_float,
+
+        invalid_params=(none_probability,),
+        exception_type=RandomizeError,
+
         error_name="INVALID PARAMETER TYPE",
         label="none_probability",
         value=none_probability,
@@ -23,4 +72,6 @@ def validate_none_probability_is_float(
         ),
         context="Validation of none_probability type in randomize_union().",
         exception=TypeError,
+
+        verbose=False
     )

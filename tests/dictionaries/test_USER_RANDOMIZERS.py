@@ -1,7 +1,7 @@
 import pytest
 
 # Target
-from src.simplibs.randomize.dictionaries import (
+from simplibs.randomize.dictionaries import (
     USER_RANDOMIZERS,
     add_randomizer,
     add_randomizers,
@@ -9,7 +9,7 @@ from src.simplibs.randomize.dictionaries import (
     remove_randomizers,
 )
 
-from src.simplibs.randomize.dictionaries.base_class import RandomizerBase
+from simplibs.randomize.dictionaries.base_class import RandomizerBase
 
 
 def test_user_randomizers_is_singleton():

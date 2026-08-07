@@ -1,10 +1,10 @@
 import pytest
 
 # Target
-from src.simplibs.randomize.decorators.value_type_name import value_type_name
+from simplibs.randomize.tools.decorator.value_type_name import value_type_name
 
 # Validation used inside decorator
-from src.simplibs.randomize.decorators._validations.raise_param_name_is_not_str import (
+from simplibs.randomize.tools.decorator._validations.raise_param_name_is_not_str import (
     raise_param_name_is_not_str
 )
 

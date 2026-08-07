@@ -1,10 +1,10 @@
 import pytest
 
 # Target
-from src.simplibs.randomize.dictionaries.base_class.RandomizerBase import RandomizerBase
+from simplibs.randomize.dictionaries.base_class.RandomizerBase import RandomizerBase
 
 # Validations used inside RandomizerBase
-from src.simplibs.randomize.dictionaries.base_class._validations import (
+from simplibs.randomize.dictionaries.base_class._validations import (
     validate_key_is_none,
     validate_value_is_not_callable,
 )

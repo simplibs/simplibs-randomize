@@ -1,7 +1,7 @@
 import pytest
 
 # Target
-from src.simplibs.randomize.dictionaries import (
+from simplibs.randomize.dictionaries import (
     SUBCLASSES_RANDOMIZERS,
     add_subclass_randomizer,
     add_subclass_randomizers,
@@ -10,7 +10,7 @@ from src.simplibs.randomize.dictionaries import (
     search_subclass_randomizer,
 )
 
-from src.simplibs.randomize.dictionaries.base_class.SubclassRandomizers import (
+from simplibs.randomize.dictionaries.base_class.SubclassRandomizers import (
     SubclassRandomizers
 )
 

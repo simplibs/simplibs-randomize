@@ -1,17 +1,70 @@
+import pytest
+from enum import Enum
 from typing import Any
-# Outers
-from ......exceptions import RandomizeError
+# Test tools
+from simplibs.exception.testing import (
+    assert_function_valid_input,
+    assert_exception_function,
+)
+# Tested file
+from simplibs.randomize.randomizers.type_aware.structural._validations.enum import (
+    validate_enum_type_is_class
+)
+# Exception
+from simplibs.randomize.exceptions import RandomizeError
 
 
-def validate_enum_type_is_class(
-    enum_type: Any
-) -> None:
-    """Validates that enum_type is a class."""
+# Define a sample enum for testing
+class SampleEnum(Enum):
+    RED = 1
 
-    if isinstance(enum_type, type):
-        return
 
-    raise RandomizeError(
+# ---------------------------------------------------------
+# 1) Test for happy path
+# ---------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "enum_type",
+    [
+        SampleEnum,
+        Enum,
+    ],
+)
+def test_valid_values(subtests, enum_type) -> None:
+    """Test happy path when enum_type is a class."""
+
+    assert_function_valid_input(
+        subtests,
+        validate_enum_type_is_class,
+        valid_params=(enum_type,),
+        verbose=False
+    )
+
+
+# ---------------------------------------------------------
+# 2) Test for negative path
+# ---------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "enum_type",
+    [
+        SampleEnum.RED,
+        "SampleEnum",
+        123,
+        None,
+        {},
+    ],
+)
+def test_invalid_values(subtests, enum_type) -> None:
+    """Test that non-class enum_type raises RandomizeError."""
+
+    assert_exception_function(
+        subtests,
+        validate_enum_type_is_class,
+
+        invalid_params=(enum_type,),
+        exception_type=RandomizeError,
+
         error_name="INVALID PARAMETER TYPE",
         label="enum_type",
         value=enum_type,
@@ -23,4 +76,6 @@ def validate_enum_type_is_class(
         ),
         context="Validation of enum_type class requirement in randomize_enum().",
         exception=TypeError,
+
+        verbose=False
     )

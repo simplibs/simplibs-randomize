@@ -3,6 +3,8 @@ import random
 from ._validations.int import (
     validate_min_value_is_int,
     validate_max_value_is_int,
+)
+from ._validations.common_decimal_foat_int import (
     validate_min_value_le_max_value,
 )
 
@@ -36,7 +38,7 @@ def randomize_int(
     ):
         validate_min_value_is_int(min_value)
         validate_max_value_is_int(max_value)
-        validate_min_value_le_max_value(min_value, max_value)
+        validate_min_value_le_max_value(min_value, max_value, "int")
 
     # 2. Calculation
     return random.randint(min_value, max_value)

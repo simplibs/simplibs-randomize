@@ -1,36 +1,38 @@
 import pytest
-
-# Target
-from src.simplibs.randomize.exceptions._validations.not_found import (
-    raise_randomizer_not_found
-)
-
-# Exception type
-from src.simplibs.randomize.exceptions import RandomizeError
-
-# SimpleException functional testing tool
+from typing import Any
+# Test tools
 from simplibs.exception.testing import assert_exception_function
+# Tested file
+from simplibs.randomize.randomizers.type_aware.structural._validations.registry.raise_randomizer_not_found import raise_randomizer_not_found
+# Exception
+from simplibs.randomize.exceptions import RandomizeError
+
+
+# Helper type for testing
+class CustomTargetType:
+    pass
 
 
 # ---------------------------------------------------------
-# 1) GLOBAL lookup varianta (local=False)
+# Test for negative path (global lookup)
 # ---------------------------------------------------------
 
-def test_raise_randomizer_not_found_global(subtests):
-    """Comprehensive functional audit of the structured RandomizeError (global lookup)."""
+def test_raise_randomizer_not_found_global(subtests) -> None:
+    """Test that raise_randomizer_not_found raises RandomizeError with global lookup context."""
 
-    value_type = int
-    type_name = getattr(value_type, "__name__", str(value_type))
+    type_name = getattr(CustomTargetType, "__name__", str(CustomTargetType))
 
     assert_exception_function(
         subtests,
         raise_randomizer_not_found,
+
+        invalid_params=(CustomTargetType,),
         exception_type=RandomizeError,
-        invalid_params=(value_type,),   # local=False je default
-        # Telemetry fields:
+
         error_name="RANDOMIZER_NOT_FOUND",
+        exception=KeyError,
         label="value_type",
-        value=value_type,
+        value=CustomTargetType,
         problem=(
             f"No registered randomizer found for '{type_name}'.",
             "The system cannot generate values for this type.",
@@ -38,39 +40,40 @@ def test_raise_randomizer_not_found_global(subtests):
         expected="A built-in supported type or a custom registered generator.",
         context=(
             f"Target type: {type_name}",
-            f"Type representation: {value_type!r}",
+            f"Type representation: {CustomTargetType!r}",
             "Lookup scope: GLOBAL_RANDOMIZERS, SUBCLASSES_RANDOMIZERS, USER_RANDOMIZERS",
         ),
         how_to_fix=(
             f"Register a custom randomizer for '{type_name}':",
-            "USER_RANDOMIZERS.add(int, my_generator_func)",
+            "USER_RANDOMIZERS.add(CustomTargetType, my_generator_func)",
             "Or verify that the target type was specified correctly.",
         ),
-        exception=KeyError,
-        verbose=False,
-        deep_check=True,
+
+        verbose=False
     )
 
 
 # ---------------------------------------------------------
-# 2) LOCAL lookup varianta (local=True)
+# Test for negative path (local lookup)
 # ---------------------------------------------------------
 
-def test_raise_randomizer_not_found_local(subtests):
-    """Comprehensive functional audit of the structured RandomizeError (local lookup)."""
+def test_raise_randomizer_not_found_local(subtests) -> None:
+    """Test that raise_randomizer_not_found raises RandomizeError with local lookup context."""
 
-    value_type = str
-    type_name = getattr(value_type, "__name__", str(value_type))
+    type_name = getattr(CustomTargetType, "__name__", str(CustomTargetType))
 
     assert_exception_function(
         subtests,
         raise_randomizer_not_found,
+
+        invalid_params=(CustomTargetType,),
+        invalid_kwargs={"local": True},
         exception_type=RandomizeError,
-        invalid_params=(value_type,),   # local=True se předává jako kwarg
-        # Telemetry fields:
+
         error_name="RANDOMIZER_NOT_FOUND",
+        exception=KeyError,
         label="value_type",
-        value=value_type,
+        value=CustomTargetType,
         problem=(
             f"No registered randomizer found for '{type_name}'.",
             "The system cannot generate values for this type.",
@@ -78,20 +81,14 @@ def test_raise_randomizer_not_found_local(subtests):
         expected="A built-in supported type or a custom registered generator.",
         context=(
             f"Target type: {type_name}",
-            f"Type representation: {value_type!r}",
+            f"Type representation: {CustomTargetType!r}",
             "Lookup scope: LOCAL_RANDOMIZERS GLOBAL_RANDOMIZERS, SUBCLASSES_RANDOMIZERS, USER_RANDOMIZERS",
         ),
         how_to_fix=(
             f"Register a custom randomizer for '{type_name}':",
-            "local_randomizer.add(str, my_generator_func)",
+            "local_randomizer.add(CustomTargetType, my_generator_func)",
             "Or verify that the target type was specified correctly.",
         ),
-        exception=KeyError,
-        verbose=False,
-        deep_check=True,
-        # local=True → musí být předáno jako keyword argument
-        intro="",  # jen aby byl test čistý
-        startswith=False,
-        exact_match=False,
-        local=True,
+
+        verbose=False
     )

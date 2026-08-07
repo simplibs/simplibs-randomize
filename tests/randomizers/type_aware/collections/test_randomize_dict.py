@@ -3,12 +3,12 @@ import pytest
 from typing import Any, get_origin, get_args
 
 # Target
-from src.simplibs.randomize.randomizers.type_aware.collections.randomize_dict import (
+from simplibs.randomize.randomizers.type_aware.collections.randomize_dict import (
     randomize_dict
 )
 
 # Outers used inside randomize_dict
-from src.simplibs.randomize.get_randomizer import get_randomizer
+from simplibs.randomize.get_randomizer import get_randomizer
 
 
 def test_randomize_dict_default_type():
@@ -153,7 +153,7 @@ def test_randomize_dict_value_type_name_injected():
     def fake_randomizer(*, dict_type):
         return dict_type
 
-    from src.simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS
+    from simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS
     GLOBAL_RANDOMIZERS.clear()
     GLOBAL_RANDOMIZERS[dict] = fake_randomizer
 

@@ -1,34 +1,78 @@
 import pytest
-
-# Target
-from src.simplibs.randomize.exceptions._validations.value import (
+from typing import Any
+# Test tools
+from simplibs.exception.testing import (
+    assert_function_valid_input,
+    assert_exception_function,
+)
+# Tested file
+from simplibs.randomize.dictionaries.base_class._validations import (
     validate_value_is_not_callable
 )
-
-# Exception type
-from src.simplibs.randomize.exceptions import RandomizeError
-
-# SimpleException functional testing tool
-from simplibs.exception.testing import assert_exception_function
+# Exception
+from simplibs.randomize.exceptions import RandomizeError
 
 
-def test_validate_value_is_not_callable(subtests):
-    """Comprehensive functional audit of the structured RandomizeError."""
+# Helper callable objects
+def dummy_func():
+    pass
 
-    key = "my_key"
-    bad_value = 123  # not callable → triggers the error
-    value_type_name = type(bad_value).__name__
+class DummyCallableClass:
+    def __call__(self):
+        pass
+
+dummy_callable_obj = DummyCallableClass()
+
+
+# ---------------------------------------------------------
+# 1) Test for happy path
+# ---------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "key, value",
+    [
+        (int, dummy_func),
+        (str, lambda: "test"),
+        (float, dummy_callable_obj),
+    ],
+)
+def test_valid_values(subtests, key, value) -> None:
+    """Test happy path when value is callable."""
+
+    assert_function_valid_input(
+        subtests,
+        validate_value_is_not_callable,
+        valid_params=(key, value),
+        verbose=False
+    )
+
+
+# ---------------------------------------------------------
+# 2) Test for negative path
+# ---------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "key, value",
+    [
+        (int, 42),
+        (str, "not_callable"),
+        (float, None),
+    ],
+)
+def test_invalid_values(subtests, key, value) -> None:
+    """Test that non-callable values raise RandomizeError."""
 
     assert_exception_function(
         subtests,
         validate_value_is_not_callable,
+
+        invalid_params=(key, value),
         exception_type=RandomizeError,
-        invalid_params=(key, bad_value),
-        # Telemetry fields expected inside the exception:
+
         error_name="INVALID RANDOMIZER TYPE",
         label="value",
-        value=bad_value,
-        problem=f"The randomizer value for key '{key}' must be callable, but received {value_type_name}.",
+        value=value,
+        problem=f"The randomizer value for key '{key}' must be callable, but received {type(value).__name__}.",
         expected="A callable object (a function, lambda, or class with a __call__ method).",
         how_to_fix=(
             f"Ensure the value passed for key '{key}' is a callable function, not a result or static value.",
@@ -36,6 +80,6 @@ def test_validate_value_is_not_callable(subtests):
         ),
         context="Validation of randomizer value registration in RandomizerBase.",
         exception=TypeError,
-        verbose=False,
-        deep_check=True,
+
+        verbose=False
     )

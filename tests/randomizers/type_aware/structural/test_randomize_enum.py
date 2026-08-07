@@ -4,12 +4,12 @@ from enum import Enum, EnumType
 from typing import Any
 
 # Target
-from src.simplibs.randomize.randomizers.type_aware.special.randomize_enum import (
+from simplibs.randomize.randomizers.type_aware.special.randomize_enum import (
     randomize_enum
 )
 
 # Dekorátor
-from src.simplibs.randomize.tools.value_type_name import value_type_name
+from simplibs.randomize.tools.value_type_name import value_type_name
 
 
 # ---------------------------------------------------------
@@ -163,7 +163,7 @@ def test_randomize_enum_value_type_name_injected():
         return enum_type
 
     # monkeypatch registr
-    from src.simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS
+    from simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS
     GLOBAL_RANDOMIZERS.clear()
     GLOBAL_RANDOMIZERS[Color] = fake_randomizer
 

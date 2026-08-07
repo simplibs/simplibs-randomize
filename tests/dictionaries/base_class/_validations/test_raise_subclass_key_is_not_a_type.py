@@ -1,39 +1,54 @@
 import pytest
-
-# Target
-from src.simplibs.randomize.exceptions._validations.subclass import (
+from typing import Any
+# Test tools
+from simplibs.exception.testing import assert_exception_function
+# Tested file
+from simplibs.randomize.dictionaries.base_class._validations import (
     raise_subclass_key_is_not_a_type
 )
-
-# Exception type
-from src.simplibs.randomize.exceptions import RandomizeError
-
-# SimpleException functional testing tool
-from simplibs.exception.testing import assert_exception_function
+# Exception
+from simplibs.randomize.exceptions import RandomizeError
 
 
-def test_raise_subclass_key_is_not_a_type(subtests):
-    """Comprehensive functional audit of the structured RandomizeError."""
+# Helper instance/value for testing
+class DummyClass:
+    pass
 
-    bad_key = 123  # not a class → triggers the error
-    key_type_name = type(bad_key).__name__
+dummy_instance = DummyClass()
+
+
+# ---------------------------------------------------------
+# Test for exception path
+# ---------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "key, key_type_name",
+    [
+        (dummy_instance, "DummyClass"),
+        ("not_a_type", "str"),
+        (123, "int"),
+    ],
+)
+def test_raise_subclass_key_is_not_a_type(subtests, key, key_type_name) -> None:
+    """Test that passing a non-type key raises RandomizeError with expected attributes."""
 
     assert_exception_function(
         subtests,
         raise_subclass_key_is_not_a_type,
+
+        invalid_params=(key,),
         exception_type=RandomizeError,
-        invalid_params=(bad_key,),   # function has exactly one parameter
-        # Telemetry fields expected inside the exception:
+
         error_name="INVALID_SUBCLASS_KEY",
         label="key",
-        value=bad_key,
+        value=key,
         problem=(
             "The registered key for subclass matching is not a type/class object.",
             f"Received an instance of '{key_type_name}' instead of a valid type class.",
         ),
         expected="A valid Python class object (e.g., BaseModel, CustomClass, Enum).",
         context=(
-            f"Received key: {bad_key!r}",
+            f"Received key: {key!r}",
             f"Received key type: {key_type_name}",
             "Target registry: SUBCLASSES_RANDOMIZERS",
         ),
@@ -42,6 +57,7 @@ def test_raise_subclass_key_is_not_a_type(subtests):
             "Example of correct usage: SUBCLASSES_RANDOMIZERS.add(MyBaseClass, my_generator)",
             "Example of incorrect usage: SUBCLASSES_RANDOMIZERS.add(MyBaseClass(), my_generator)",
         ),
-        verbose=False,   # silent mode (recommended for CI)
-        deep_check=True, # full telemetry audit
+        exception=TypeError,
+
+        verbose=False
     )

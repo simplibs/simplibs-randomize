@@ -1,4 +1,5 @@
 from types import MappingProxyType
+from typing import Dict, List, Set, Tuple
 # Inners
 from .randomize_dict import randomize_dict
 from .randomize_list import randomize_list
@@ -11,6 +12,10 @@ ALL_COLLECTIONS = MappingProxyType({
     list: randomize_list,
     set: randomize_set,
     tuple: randomize_tuple,
+    Dict: randomize_dict,
+    List: randomize_list,
+    Set: randomize_set,
+    Tuple: randomize_tuple,
 })
 
 __all__ = [

@@ -1,10 +1,10 @@
 import pytest
 
 # Target
-from src.simplibs.randomize.tools.bulk_randomizer import bulk_randomizer
+from simplibs.randomize.tools.bulk_randomizer import bulk_randomizer
 
 # Dependencies used inside bulk_randomizer
-from src.simplibs.randomize.tools._helpers import process_item
+from simplibs.randomize.tools._helpers import process_item
 
 
 def test_bulk_randomizer_positional_single_item():

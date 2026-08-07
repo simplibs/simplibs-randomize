@@ -1,19 +1,18 @@
 import random
 from typing import Any, get_origin, get_args
 # Outers
-from ....get_randomizer import get_randomizer
 from ....tools.decorator import value_type_name
-# Inners
-from ._validations.tuple import (
-    validate_tuple_type_origin,
-    validate_tuple_type_args_not_empty,
-)
-from ._validations.common import (
+from ..._common_validations import (
     validate_min_length_is_int,
     validate_max_length_is_int,
     validate_min_length_is_non_negative,
     validate_max_length_is_non_negative,
     validate_min_length_le_max_length,
+)
+# Inners
+from ._validations.tuple import (
+    validate_tuple_type_origin,
+    validate_tuple_type_args_not_empty,
 )
 
 
@@ -43,6 +42,7 @@ def randomize_tuple(
         tuple[Any, ...]:
             Tuple populated with randomly generated items matching the specified type.
     """
+    from ....get_randomizer import get_randomizer
 
     # 1. Doplnění defaultu
     _tuple_type = tuple[str, ...] if tuple_type is tuple else tuple_type
@@ -59,12 +59,11 @@ def randomize_tuple(
     ):
         validate_tuple_type_origin(_tuple_type)
         validate_tuple_type_args_not_empty(_tuple_type)
-        func_name = "randomize_tuple"
-        validate_min_length_is_int(min_length, func_name)
-        validate_max_length_is_int(max_length, func_name)
-        validate_min_length_is_non_negative(min_length, func_name)
-        validate_max_length_is_non_negative(max_length, func_name)
-        validate_min_length_le_max_length(min_length, max_length, func_name)
+        validate_min_length_is_int(min_length, "tuple")
+        validate_max_length_is_int(max_length, "tuple")
+        validate_min_length_is_non_negative(min_length, "tuple")
+        validate_max_length_is_non_negative(max_length, "tuple")
+        validate_min_length_le_max_length(min_length, max_length, "tuple")
 
     # 3. Type processing
     args = get_args(_tuple_type)

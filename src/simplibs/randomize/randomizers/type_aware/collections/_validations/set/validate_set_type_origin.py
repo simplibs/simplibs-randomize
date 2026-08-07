@@ -1,4 +1,4 @@
-from typing import Any, get_origin
+from typing import Any, get_origin, Set
 # Outers
 from ......exceptions import RandomizeError
 
@@ -8,7 +8,7 @@ def validate_set_type_origin(
 ) -> None:
     """Validates that set_type has set as its origin."""
 
-    if get_origin(set_type) is set:
+    if get_origin(set_type) is set or set_type in (set, Set):
         return
 
     raise RandomizeError(

@@ -13,13 +13,16 @@ def validate_exclude_not_all_members(
     if exclude is None:
         return
 
-    if len(list(enum_type)) > len(set(exclude)):
+    exclude_set = set(exclude)
+
+    if len(list(enum_type)) > len(set(exclude_set)):
         return
 
     raise RandomizeError(
         error_name="NO AVAILABLE MEMBERS",
         label="exclude",
-        value=list(exclude),
+        # Ordering ensures a stable and predictable order of elements in tests
+        value=sorted(list(exclude_set), key=lambda x: x.name),
         problem="All Enum members are excluded; no candidates remain.",
         expected="At least one Enum member must remain available.",
         how_to_fix=(

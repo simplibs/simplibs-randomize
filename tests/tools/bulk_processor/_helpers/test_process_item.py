@@ -1,14 +1,13 @@
 import pytest
 
 # Target
-from src.simplibs.randomize.tools._helpers import process_item
+from simplibs.randomize.tools.bulk_processor._helpers import process_item
 
 # Dependencies used inside process_item
-from src.simplibs.randomize.tools.extract_type_and_kwargs import extract_type_and_kwargs
-from src.simplibs.randomize.get_randomizer import get_randomizer
-from src.simplibs.randomize.randomize import randomize
+from simplibs.randomize.get_randomizer import get_randomizer
+from simplibs.randomize.randomize import randomize
 
-# Kwargs (jen jako Mapping, nebudeme testovat její interní logiku)
+# Kwargs (jen jako Mapping, nebudeme testovat její interní logiku)# Test tools
 from simplibs.exception.testing import Kwargs
 
 

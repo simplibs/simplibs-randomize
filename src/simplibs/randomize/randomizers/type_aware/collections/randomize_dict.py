@@ -1,19 +1,18 @@
 import random
 from typing import Any, get_origin, get_args
 # Outers
-from ....get_randomizer import get_randomizer
 from ....tools.decorator import value_type_name
-# Inners
-from ._validations.dict import (
-    validate_dict_type_origin,
-    validate_dict_type_agrs_len,
-)
-from ._validations.common import (
+from ..._common_validations import (
     validate_min_length_is_int,
     validate_max_length_is_int,
     validate_min_length_is_non_negative,
     validate_max_length_is_non_negative,
     validate_min_length_le_max_length,
+)
+# Inners
+from ._validations.dict import (
+    validate_dict_type_origin,
+    validate_dict_type_agrs_len,
 )
 
 
@@ -23,6 +22,7 @@ def randomize_dict(
     *,
     min_length: int = 1,
     max_length: int = 5,
+    _registry: RandomizersRegistry = GLOBAL_RANDOMIZERS
 ) -> dict[Any, Any]:
     """
     Generates a random dictionary based on a parameterized dictionary type hint.
@@ -43,6 +43,7 @@ def randomize_dict(
         dict[Any, Any]:
             Dictionary populated with randomly generated key-value pairs matching specified types.
     """
+    from ....get_randomizer import get_randomizer
 
     # 1. Doplnění defaultu
     _dict_type = dict[str, str] if dict_type is dict else dict_type
@@ -59,12 +60,11 @@ def randomize_dict(
     ):
         validate_dict_type_origin(_dict_type)
         validate_dict_type_agrs_len(_dict_type)
-        func_name = "randomize_dict"
-        validate_min_length_is_int(min_length, func_name)
-        validate_max_length_is_int(max_length, func_name)
-        validate_min_length_is_non_negative(min_length, func_name)
-        validate_max_length_is_non_negative(max_length, func_name)
-        validate_min_length_le_max_length(min_length, max_length, func_name)
+        validate_min_length_is_int(min_length, "dict")
+        validate_max_length_is_int(max_length, "dict")
+        validate_min_length_is_non_negative(min_length, "dict")
+        validate_max_length_is_non_negative(max_length, "dict")
+        validate_min_length_le_max_length(min_length, max_length, "dict")
 
     # 3. Type processing
     key_type, value_type = get_args(_dict_type)

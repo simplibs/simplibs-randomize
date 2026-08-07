@@ -1,5 +1,5 @@
 # Target
-from src.simplibs.randomize.randomizers.special.get_none import get_none
+from simplibs.randomize.randomizers.meta_types.get_none import get_none
 
 
 def test_get_none_returns_none():

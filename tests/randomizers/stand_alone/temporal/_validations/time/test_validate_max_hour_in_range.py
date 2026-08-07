@@ -1,24 +1,73 @@
-# Outers
-from ......exceptions import RandomizeError
+import pytest
+# Test tools
+from simplibs.exception.testing import (
+    assert_function_valid_input,
+    assert_exception_function,
+)
+# Tested file
+from simplibs.randomize.randomizers.stand_alone.temporal._validations.time import (
+    validate_max_hour_in_range
+)
+# Exception
+from simplibs.randomize.exceptions import RandomizeError
 
 
-def validate_max_hour_in_range(
-    max_hour: int
-) -> None:
-    """Validates that max_hour is between 0 and 23."""
+# ---------------------------------------------------------
+# 1) Test for happy path
+# ---------------------------------------------------------
 
-    if 0 <= max_hour <= 23:
-        return
+@pytest.mark.parametrize(
+    "valid_value",
+    [
+        0,
+        12,
+        23,
+    ],
+)
+def test_valid_value(subtests, valid_value) -> None:
+    """Test happy path for max_hour values within the range [0, 23]."""
 
-    raise RandomizeError(
+    assert_function_valid_input(
+        subtests,
+        validate_max_hour_in_range,
+        valid_params=(valid_value,),
+        verbose=False
+    )
+
+
+# ---------------------------------------------------------
+# 2) Test for negative path
+# ---------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "invalid_value",
+    [
+        -1,
+        24,
+        100,
+        -10,
+    ],
+)
+def test_invalid_value(subtests, invalid_value) -> None:
+    """Test that max_hour values outside the range [0, 23] raise RandomizeError."""
+
+    assert_exception_function(
+        subtests,
+        validate_max_hour_in_range,
+
+        invalid_params=(invalid_value,),
+        exception_type=RandomizeError,
+
         error_name="PARAMETER OUT OF BOUNDS",
         label="max_hour",
-        value=max_hour,
-        problem=f"The max_hour value {max_hour} is outside the allowed range [0, 23].",
+        value=invalid_value,
+        problem=f"The max_hour value {invalid_value} is outside the allowed range [0, 23].",
         expected="An integer hour value in the range 0 <= max_hour <= 23.",
         how_to_fix=(
             "Provide an integer between 0 and 23 for max_hour.",
         ),
         context="Validation of 'max_hour' boundaries in randomize_time().",
         exception=ValueError,
+
+        verbose=False
     )

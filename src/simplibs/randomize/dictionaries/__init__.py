@@ -7,7 +7,7 @@ from .SUBCLASSES_RANDOMIZERS import (
     add_subclass_randomizers,
     remove_subclass_randomizer,
     remove_subclass_randomizers,
-    remove_all_subclass_randomizers,
+    reset_subclass_randomizers,
     search_subclass_randomizer,
 )
 from .USER_RANDOMIZERS import (
@@ -16,7 +16,7 @@ from .USER_RANDOMIZERS import (
     add_randomizers,
     remove_randomizer,
     remove_randomizers,
-    remove_all_randomizers,
+    reset_randomizers,
 )
 
 
@@ -31,14 +31,14 @@ __all__ = [
     "add_randomizers",
     "remove_randomizer",
     "remove_randomizers",
-    "remove_all_randomizers",
+    "reset_randomizers",
     # Subclass Randomizers Registry & Functions
     "SUBCLASSES_RANDOMIZERS",
     "add_subclass_randomizer",
     "add_subclass_randomizers",
     "remove_subclass_randomizer",
     "remove_subclass_randomizers",
-    "remove_all_subclass_randomizers",
+    "reset_subclass_randomizers",
     "search_subclass_randomizer",
 ]
 

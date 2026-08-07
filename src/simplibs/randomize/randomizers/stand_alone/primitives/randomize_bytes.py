@@ -1,6 +1,6 @@
 import random
-# Inners
-from ._validations.bytes import (
+# Outers
+from ..._common_validations import (
     validate_min_length_is_int,
     validate_max_length_is_int,
     validate_min_length_is_non_negative,
@@ -38,11 +38,11 @@ def randomize_bytes(
         and max_length >= 0
         and min_length <= max_length
     ):
-        validate_min_length_is_int(min_length)
-        validate_max_length_is_int(max_length)
-        validate_min_length_is_non_negative(min_length)
-        validate_max_length_is_non_negative(max_length)
-        validate_min_length_le_max_length(min_length, max_length)
+        validate_min_length_is_int(min_length, "bytes")
+        validate_max_length_is_int(max_length, "bytes")
+        validate_min_length_is_non_negative(min_length, "bytes")
+        validate_max_length_is_non_negative(max_length, "bytes")
+        validate_min_length_le_max_length(min_length, max_length, "bytes")
 
     # 2. Calculation
     length = random.randint(min_length, max_length)
