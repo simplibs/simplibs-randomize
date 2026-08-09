@@ -1,52 +1,73 @@
 import pytest
-from typing import Any, Callable
+from typing import Any
 # Test tools
-from simplibs.exception.testing import assert_exception_function
+from simplibs.exception.testing import (
+    assert_exception_function,
+)
 # Tested file
-from simplibs.randomize.randomizers.type_aware.structural._validations.registry.raise_randomizer_execution_failed import raise_randomizer_execution_failed
+from simplibs.randomize.tools._randomize_validations.raise_randomizer_execution_failed import raise_randomizer_execution_failed
 # Exception
 from simplibs.randomize.exceptions import RandomizeError
 
 
-# Helper randomizers and exceptions for testing
-def dummy_randomizer(**kwargs) -> Any:
+# Dummy randomizer function for testing
+def dummy_randomizer(**kwargs):
     pass
 
-origin_error = ValueError("Something went wrong internally")
-domain_error = RandomizeError(
-    error_name="DOMAIN_ERROR",
-    exception=ValueError("Inner"),
-    label="test",
-    value=1,
-    problem="Problem",
-    expected="Expected",
-    how_to_fix=("Fix",),
-    context=("Context",),
+
+# ---------------------------------------------------------
+# 1) Test for pass-through path (RandomizeError passes directly)
+# ---------------------------------------------------------
+
+def test_raise_randomizer_execution_failed_passthrough() -> None:
+    """Verifies that if original_exception is already a RandomizeError, it is re-raised directly without wrapping."""
+    original_error = RandomizeError(
+        error_name="CUSTOM DOMAIN ERROR",
+        message="Original domain error message."
+    )
+
+    with pytest.raises(RandomizeError) as exc_info:
+        raise_randomizer_execution_failed(
+            value_type=int,
+            randomizer=dummy_randomizer,
+            kwargs={},
+            original_exception=original_error,
+        )
+
+    # Ensure it's the exact same instance passed through
+    assert exc_info.value is original_error
+
+
+# ---------------------------------------------------------
+# 2) Test for wrapping path (Unexpected exceptions get wrapped)
+# ---------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "original_exception",
+    [
+        ValueError("Invalid value encountered inside randomizer."),
+        TypeError("Unexpected type mismatch."),
+        RuntimeError("Internal failure state."),
+    ],
 )
+def test_raise_randomizer_execution_failed_wrapping(subtests, original_exception) -> None:
+    """Verifies that unexpected exceptions are wrapped into a structured RandomizeError."""
 
-
-# ---------------------------------------------------------
-# Test for exception path (wrapping standard Exception)
-# ---------------------------------------------------------
-
-def test_raise_randomizer_execution_failed_wraps_exception(subtests) -> None:
-    """Test that unexpected exceptions are wrapped in a RandomizeError."""
-
-    rand_name = getattr(dummy_randomizer, "__name__", str(dummy_randomizer))
-    type_name = getattr(int, "__name__", str(int))
-    kwargs = {"min_value": 0}
+    value_type = int
+    kwargs = {"min_value": 0, "max_value": 100}
+    rand_name = "dummy_randomizer"
+    type_name = "int"
 
     assert_exception_function(
         subtests,
         raise_randomizer_execution_failed,
 
-        invalid_params=(int, dummy_randomizer, kwargs, origin_error),
+        invalid_params=(value_type, dummy_randomizer, kwargs, original_exception),
         exception_type=RandomizeError,
 
         error_name="RANDOMIZER_EXECUTION_FAILED",
-        exception=origin_error,
         label="value_type",
-        value=int,
+        value=value_type,
         problem=(
             "An unexpected error occurred during randomizer execution.",
             f"Function '{rand_name}' failed to generate a value.",
@@ -65,22 +86,3 @@ def test_raise_randomizer_execution_failed_wraps_exception(subtests) -> None:
 
         verbose=False
     )
-
-
-# ---------------------------------------------------------
-# Test for pass-through path (when original_exception is already RandomizeError)
-# ---------------------------------------------------------
-
-def test_raise_randomizer_execution_failed_passes_through_domain_error() -> None:
-    """Test that RandomizeError is re-raised directly without wrapping."""
-
-    with pytest.raises(RandomizeError) as exc_info:
-        raise_randomizer_execution_failed(
-            value_type=int,
-            randomizer=dummy_randomizer,
-            kwargs={},
-            original_exception=domain_error,
-        )
-
-    # Verify it's the exact same instance passed through
-    assert exc_info.value is domain_error

@@ -48,10 +48,11 @@ require knowledge of the original target type hint to unpack generics or instant
 1. **Decoration Time:** `@value_type_name("target_type")` attaches `func._value_type_name = "target_type"`.
 2. **Resolution Time:** The `randomize(value_type, **kwargs)` orchestrator inspects the resolved 
    randomizer callable. If `hasattr(randomizer, "_value_type_name")` is `True`, it automatically injects 
-   `kwargs[randomizer._value_type_name] = value_type`.
+   the type hint via `kwargs.setdefault(param_name, value_type)`. This allows all default randomizers 
+   to be called cleanly without explicit parameter repetition while still supporting custom configuration.
 
 ## Kwargs Precedence Rule
-Explicitly passed `kwargs` always take precedence over automatic metadata injection. If a caller manually 
-provides a matching keyword argument in `kwargs`, `randomize()` will preserve the explicit caller input 
-and refrain from overwriting it.
+Explicitly passed `kwargs` always take precedence over automatic metadata injection. Using `setdefault` 
+ensures that if a caller manually provides a matching keyword argument, `randomize()` preserves 
+the explicit caller input and avoids overwriting it.
 """

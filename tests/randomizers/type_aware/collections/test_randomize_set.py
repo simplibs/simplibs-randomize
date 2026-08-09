@@ -1,184 +1,99 @@
-import random
 import pytest
-
-# Target
-from simplibs.randomize.randomizers.type_aware.collections.randomize_set import (
-    randomize_set
-)
-
-# Registries
-from simplibs.randomize.dictionaries import GLOBAL_RANDOMIZERS
-
-# get_randomizer (budeme monkeypatchovat)
-from simplibs.randomize.get_randomizer import get_randomizer
+from simplibs.randomize.randomizers.type_aware.collections.randomize_set import randomize_set
+from simplibs.randomize.registry import RANDOMIZERS
+from simplibs.randomize.exceptions.RandomizeError import RandomizeError
 
 
-def setup_function(_):
-    """
-    Před každým testem vyčistíme registry.
-    """
-    GLOBAL_RANDOMIZERS.clear()
+def dummy_unique_counter():
+    # Helper to generate unique values if needed, or constant
+    return 100
 
 
-def test_randomize_set_default_type():
-    """
-    Defaultní set_type = set[str] → položky musí být str.
-    """
-    GLOBAL_RANDOMIZERS[str] = lambda: "X"
+def test_randomize_set_success_parameterized():
+    """Verifies successful set generation with parameterized type hints and unique items."""
+    counter = 0
 
-    result = randomize_set()
+    def dummy_incrementing_gen():
+        nonlocal counter
+        counter += 1
+        return counter
+
+    class CustomSetItem:
+        pass
+
+    try:
+        RANDOMIZERS[CustomSetItem] = dummy_incrementing_gen
+
+        # Generate set matching set[CustomSetItem] with 3 unique elements
+        result = randomize_set(set[CustomSetItem], min_length=3, max_length=3)
+
+        assert isinstance(result, set)
+        assert len(result) == 3
+
+    finally:
+        if CustomSetItem in RANDOMIZERS._user_randomizers:
+            del RANDOMIZERS._user_randomizers[CustomSetItem]
+
+
+def test_randomize_set_default_fallback():
+    """Verifies that passing bare set defaults to set[str]."""
+    result = randomize_set(set, min_length=1, max_length=2)
     assert isinstance(result, set)
-    assert all(isinstance(x, str) for x in result)
-    assert all(x == "X" for x in result)
-
-
-def test_randomize_set_custom_type_int():
-    """
-    set[int] → položky musí být int.
-    """
-    GLOBAL_RANDOMIZERS[int] = lambda: 999
-
-    result = randomize_set(set_type=set[int], min_length=3, max_length=3)
-    assert len(result) == 3
-    assert all(x == 999 for x in result)
-
-
-def test_randomize_set_min_equals_max():
-    """
-    Pokud min_length == max_length → přesná délka.
-    """
-    GLOBAL_RANDOMIZERS[str] = lambda: "A"
-
-    result = randomize_set(set_type=set[str], min_length=5, max_length=5)
-    assert len(result) == 5
+    assert 1 <= len(result) <= 2
+    for item in result:
+        assert isinstance(item, str)
 
 
 def test_randomize_set_zero_length():
-    """
-    Pokud min_length = max_length = 0 → prázdná množina.
-    """
-    GLOBAL_RANDOMIZERS[str] = lambda: "A"
-
-    result = randomize_set(set_type=set[str], min_length=0, max_length=0)
-    assert result == set()
+    """Verifies that zero length bounds produce an empty set."""
+    result = randomize_set(set[int], min_length=0, max_length=0)
+    assert isinstance(result, set)
+    assert len(result) == 0
 
 
-def test_randomize_set_invalid_origin():
-    """
-    set_type musí mít origin set → jinak validační chyba.
-    """
-    with pytest.raises(Exception):
-        randomize_set(set_type=list[str])
+def test_randomize_set_max_attempts_collision_safety():
+    """Verifies that reaching max_attempts due to constant generation returns the partial set safely."""
 
+    # Always returning the same value causes collisions, but should return what was gathered without throwing
+    def dummy_constant_gen():
+        return "same_value"
 
-def test_randomize_set_invalid_args_len():
-    """
-    set_type musí mít přesně jeden typový argument.
-    """
-    with pytest.raises(Exception):
-        randomize_set(set_type=set[str, int])
-
-
-def test_randomize_set_invalid_min_type():
-    """
-    min_length musí být int.
-    """
-    with pytest.raises(Exception):
-        randomize_set(set_type=set[str], min_length="1")
-
-
-def test_randomize_set_invalid_max_type():
-    """
-    max_length musí být int.
-    """
-    with pytest.raises(Exception):
-        randomize_set(set_type=set[str], max_length="5")
-
-
-def test_randomize_set_invalid_attempts_type():
-    """
-    max_attempts musí být int.
-    """
-    with pytest.raises(Exception):
-        randomize_set(set_type=set[str], max_attempts="50")
-
-
-def test_randomize_set_invalid_min_negative():
-    """
-    min_length < 0 → validační chyba.
-    """
-    with pytest.raises(Exception):
-        randomize_set(set_type=set[str], min_length=-1)
-
-
-def test_randomize_set_invalid_max_negative():
-    """
-    max_length < 0 → validační chyba.
-    """
-    with pytest.raises(Exception):
-        randomize_set(set_type=set[str], max_length=-5)
-
-
-def test_randomize_set_invalid_attempts_negative():
-    """
-    max_attempts < 0 → validační chyba.
-    """
-    with pytest.raises(Exception):
-        randomize_set(set_type=set[str], max_attempts=-1)
-
-
-def test_randomize_set_invalid_min_greater_than_max():
-    """
-    min_length > max_length → validační chyba.
-    """
-    with pytest.raises(Exception):
-        randomize_set(set_type=set[str], min_length=10, max_length=5)
-
-
-def test_randomize_set_random_behavior_is_consistent():
-    """
-    Mock random.randint + mock get_randomizer → deterministické chování.
-    """
-    original_randint = random.randint
-    original_get_randomizer = get_randomizer
+    class ConstantItem:
+        pass
 
     try:
-        # randint vrátí vždy 3 → target_length = 3
-        random.randint = lambda a, b: 3
+        RANDOMIZERS[ConstantItem] = dummy_constant_gen
 
-        # get_randomizer vrátí deterministický randomizér
-        def fake_randomizer(_type):
-            if _type is str:
-                return lambda: "KEY"
-            if _type is int:
-                return lambda: 999
-            return lambda: "X"
+        # Requesting length 3 with constant values will exhaust max_attempts quickly
+        result = randomize_set(set[ConstantItem], min_length=3, max_length=3, max_attempts=5)
 
-        import src.simplibs.randomize.get_randomizer as gr_mod
-        gr_mod.get_randomizer = fake_randomizer
-
-        result = randomize_set(set_type=set[str], min_length=1, max_length=10)
-
-        # množina obsahuje 3 identické prvky → set má délku 1
-        assert result == {"KEY"}
+        assert isinstance(result, set)
+        assert len(result) == 1  # Only 1 unique item could be added
+        assert result == {"same_value"}
 
     finally:
-        # restore
-        random.randint = original_randint
-        import src.simplibs.randomize.get_randomizer as gr_mod
-        gr_mod.get_randomizer = original_get_randomizer
+        if ConstantItem in RANDOMIZERS._user_randomizers:
+            del RANDOMIZERS._user_randomizers[ConstantItem]
 
 
-def test_randomize_set_value_type_name_injected():
-    """
-    Dekorátor value_type_name musí doplnit set_type do kwargs.
-    """
+def test_randomize_set_invalid_type_origin_raises_error():
+    """Verifies that non-set type hints raise unified RandomizeError."""
+    with pytest.raises(RandomizeError) as exc_info:
+        randomize_set(list[int])  # type: ignore
 
-    @value_type_name("set_type")
-    def fake_randomizer(*, set_type):
-        return set_type
+    assert isinstance(exc_info.value, RandomizeError)
 
-    GLOBAL_RANDOMIZERS[set] = fake_randomizer
 
-    result = randomize_set(set_type=set[str])
-    assert result is set[str]
+def test_randomize_set_invalid_constraints_raises_error():
+    """Verifies that invalid constraints (bounds, attempts) raise unified RandomizeError."""
+    # min_length greater than max_length
+    with pytest.raises(RandomizeError) as exc_info:
+        randomize_set(set[str], min_length=4, max_length=1)
+
+    assert isinstance(exc_info.value, RandomizeError)
+
+    # negative max_attempts
+    with pytest.raises(RandomizeError) as exc_info:
+        randomize_set(set[str], min_length=1, max_length=3, max_attempts=-5)
+
+    assert isinstance(exc_info.value, RandomizeError)

@@ -5,8 +5,6 @@ from ...exceptions import RandomizeError
 
 def raise_randomizer_not_found(
     value_type: Any,
-    *,
-    local: bool = False
 ) -> None:
     """Raises an exception indicating that no randomizer was found for the specified type."""
 
@@ -25,12 +23,10 @@ def raise_randomizer_not_found(
         context=(
             f"Target type: {type_name}",
             f"Type representation: {value_type!r}",
-            f"Lookup scope: {'LOCAL_RANDOMIZERS ' if local else ''}"
-            f"GLOBAL_RANDOMIZERS, SUBCLASSES_RANDOMIZERS, USER_RANDOMIZERS",
         ),
         how_to_fix=(
             f"Register a custom randomizer for '{type_name}':",
-            f"{'USER_RANDOMIZERS' if not local else 'local_randomizer'}.add({type_name}, my_generator_func)",
+            f"RANDOMIZERS.add({type_name}, my_generator_func)",
             "Or verify that the target type was specified correctly.",
         ),
     )

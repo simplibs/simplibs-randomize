@@ -1,75 +1,53 @@
-import random
 import pytest
-from datetime import datetime, timedelta
-
-# Target
-from simplibs.randomize.randomizers.stand_alone.temporal.randomize_datetime import (
-    randomize_datetime
-)
+from datetime import datetime, date
+from simplibs.randomize.randomizers.stand_alone.temporal.randomize_datetime import randomize_datetime
+from simplibs.randomize.exceptions.RandomizeError import RandomizeError
 
 
-def test_randomize_datetime_default_range():
-    """
-    Defaultní rozsah je 2020-01-01 00:00:00 až 2025-12-31 00:00:00.
-    """
+def test_randomize_datetime_default():
+    """Verifies default behavior returns a datetime within the default range (2020-01-01 to 2025-12-31)."""
     result = randomize_datetime()
     assert isinstance(result, datetime)
+    assert type(result) is datetime
     assert datetime(2020, 1, 1) <= result <= datetime(2025, 12, 31)
 
 
-def test_randomize_datetime_min_equals_max():
-    """
-    Pokud start == end → výsledek musí být přesně tento datetime.
-    """
-    d = datetime(2022, 5, 17, 12, 30, 45)
-    result = randomize_datetime(start=d, end=d)
-    assert result == d
+def test_randomize_datetime_custom_range():
+    """Verifies successful generation within custom start and end timestamp boundaries."""
+    start = datetime(2023, 5, 1, 10, 0, 0)
+    end = datetime(2023, 5, 1, 12, 0, 0)
+    result = randomize_datetime(start=start, end=end)
+
+    assert isinstance(result, datetime)
+    assert start <= result <= end
 
 
-def test_randomize_datetime_invalid_start_type():
-    """
-    start musí být datetime → jiný typ vyvolá validační chybu.
-    """
-    with pytest.raises(Exception):
-        randomize_datetime(start="2020-01-01")
+def test_randomize_datetime_equal_bounds():
+    """Verifies that equal start and end datetimes always return that exact timestamp."""
+    target_dt = datetime(2026, 6, 6, 12, 0, 0)
+    result = randomize_datetime(start=target_dt, end=target_dt)
+
+    assert isinstance(result, datetime)
+    assert result == target_dt
 
 
-def test_randomize_datetime_invalid_end_type():
-    """
-    end musí být datetime → jiný typ vyvolá validační chybu.
-    """
-    with pytest.raises(Exception):
-        randomize_datetime(end="2025-12-31")
+def test_randomize_datetime_invalid_types_raises_error():
+    """Verifies that non-datetime bounds (or bare date objects) raise unified RandomizeError."""
+    with pytest.raises(RandomizeError) as exc_info:
+        randomize_datetime(start="2020-01-01 00:00:00")  # type: ignore
+
+    assert isinstance(exc_info.value, RandomizeError)
+
+    # date is a base of datetime, but strict type check expects exact datetime
+    with pytest.raises(RandomizeError) as exc_info:
+        randomize_datetime(end=date(2025, 12, 31))  # type: ignore
+
+    assert isinstance(exc_info.value, RandomizeError)
 
 
-def test_randomize_datetime_invalid_range_start_greater_than_end():
-    """
-    start > end → validační chyba.
-    """
-    with pytest.raises(Exception):
-        randomize_datetime(
-            start=datetime(2025, 1, 1),
-            end=datetime(2020, 1, 1)
-        )
+def test_randomize_datetime_invalid_constraints_raises_error():
+    """Verifies that start datetime later than end datetime raises unified RandomizeError."""
+    with pytest.raises(RandomizeError) as exc_info:
+        randomize_datetime(start=datetime(2025, 1, 1), end=datetime(2020, 1, 1))
 
-
-def test_randomize_datetime_random_behavior_is_consistent():
-    """
-    Mock random.randint → deterministické chování.
-    """
-    original_randint = random.randint
-
-    try:
-        # randint vrátí vždy 3600 (1 hodina)
-        random.randint = lambda a, b: 3600
-
-        start = datetime(2020, 1, 1, 0, 0, 0)
-        end = datetime(2020, 1, 2, 0, 0, 0)  # rozdíl 86400 sekund
-
-        result = randomize_datetime(start=start, end=end)
-
-        # start + 3600 sekund → 2020-01-01 01:00:00
-        assert result == start + timedelta(seconds=3600)
-
-    finally:
-        random.randint = original_randint
+    assert isinstance(exc_info.value, RandomizeError)

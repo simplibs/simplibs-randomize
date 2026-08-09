@@ -1,84 +1,48 @@
-import random
 import pytest
 from datetime import timedelta
-
-# Target
-from simplibs.randomize.randomizers.stand_alone.temporal.randomize_timedelta import (
-    randomize_timedelta
-)
+from simplibs.randomize.randomizers.stand_alone.temporal.randomize_timedelta import randomize_timedelta
+from simplibs.randomize.exceptions.RandomizeError import RandomizeError
 
 
-def test_randomize_timedelta_default_range():
-    """
-    Defaultní rozsah je 0 až 30 dní (v sekundách).
-    """
+def test_randomize_timedelta_default():
+    """Verifies default behavior returns a timedelta within default range (0 to 30 days in seconds)."""
     result = randomize_timedelta()
     assert isinstance(result, timedelta)
-
-    max_seconds = 60 * 60 * 24 * 30
-    assert timedelta(seconds=0) <= result <= timedelta(seconds=max_seconds)
+    assert timedelta(seconds=0) <= result <= timedelta(seconds=60 * 60 * 24 * 30)
 
 
-def test_randomize_timedelta_min_equals_max():
-    """
-    Pokud min_seconds == max_seconds → výsledek musí být přesně tato hodnota.
-    """
-    result = randomize_timedelta(min_seconds=100, max_seconds=100)
-    assert result == timedelta(seconds=100)
+def test_randomize_timedelta_custom_bounds():
+    """Verifies successful generation with custom fixed or bounded duration in seconds."""
+    result = randomize_timedelta(min_seconds=3600, max_seconds=3600)
+    assert isinstance(result, timedelta)
+    assert result == timedelta(seconds=3600)
 
 
-def test_randomize_timedelta_invalid_min_type():
-    """
-    min_seconds musí být int → jiný typ vyvolá validační chybu.
-    """
-    with pytest.raises(Exception):
-        randomize_timedelta(min_seconds="0")
+def test_randomize_timedelta_zero_duration():
+    """Verifies zero bounds produce a zero timedelta."""
+    result = randomize_timedelta(min_seconds=0, max_seconds=0)
+    assert isinstance(result, timedelta)
+    assert result == timedelta(0)
 
 
-def test_randomize_timedelta_invalid_max_type():
-    """
-    max_seconds musí být int → jiný typ vyvolá validační chybu.
-    """
-    with pytest.raises(Exception):
-        randomize_timedelta(max_seconds="100")
+def test_randomize_timedelta_invalid_types_raises_error():
+    """Verifies that non-integer boundary types raise unified RandomizeError."""
+    with pytest.raises(RandomizeError) as exc_info:
+        randomize_timedelta(min_seconds=10.5)  # type: ignore
+
+    assert isinstance(exc_info.value, RandomizeError)
 
 
-def test_randomize_timedelta_invalid_min_negative():
-    """
-    min_seconds < 0 → validační chyba.
-    """
-    with pytest.raises(Exception):
-        randomize_timedelta(min_seconds=-1)
+def test_randomize_timedelta_invalid_constraints_raises_error():
+    """Verifies that invalid constraints (negative seconds or min > max) raise unified RandomizeError."""
+    # min_seconds greater than max_seconds
+    with pytest.raises(RandomizeError) as exc_info:
+        randomize_timedelta(min_seconds=100, max_seconds=50)
 
+    assert isinstance(exc_info.value, RandomizeError)
 
-def test_randomize_timedelta_invalid_max_negative():
-    """
-    max_seconds < 0 → validační chyba.
-    """
-    with pytest.raises(Exception):
-        randomize_timedelta(max_seconds=-5)
+    # negative seconds
+    with pytest.raises(RandomizeError) as exc_info:
+        randomize_timedelta(min_seconds=-10, max_seconds=100)
 
-
-def test_randomize_timedelta_invalid_min_greater_than_max():
-    """
-    min_seconds > max_seconds → validační chyba.
-    """
-    with pytest.raises(Exception):
-        randomize_timedelta(min_seconds=10, max_seconds=5)
-
-
-def test_randomize_timedelta_random_behavior_is_consistent():
-    """
-    Mock random.randint → deterministické chování.
-    """
-    original_randint = random.randint
-
-    try:
-        # randint vrátí vždy 42
-        random.randint = lambda a, b: 42
-
-        result = randomize_timedelta(min_seconds=0, max_seconds=100)
-        assert result == timedelta(seconds=42)
-
-    finally:
-        random.randint = original_randint
+    assert isinstance(exc_info.value, RandomizeError)

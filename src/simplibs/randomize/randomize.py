@@ -1,7 +1,7 @@
 from typing import Any, Callable
 # Inners
 from .get_randomizer import get_randomizer
-from .tools._randomize_validations import (
+from .tools import (
     raise_randomizer_execution_failed,
     raise_randomizer_not_found
 )
@@ -68,14 +68,30 @@ _DESIGN_NOTES = """
 
 ## Execution Flow & Architecture
 
-1. **`None` Guard:** Returns `None` immediately if `value_type` is `None` (no exception raised).
-2. **Resolution Phase:** Invokes `get_randomizer(value_type)`. If no callable is resolved, raises `RandomizerNotFoundError`.
-3. **Metadata Parameter Injection:** Checks if the resolved callable has the `_value_type_name` metadata attribute 
-   attached by the `@value_type_name` decorator. If present, calls `kwargs.setdefault(param_name, value_type)` to 
-   inject the type hint automatically while preserving explicit caller `kwargs`.
-4. **Execution & Exception Wrapping:** Executes `randomizer(**kwargs)` within a `try-except` guard. 
-   Uncaught runtime exceptions during value generation are caught and wrapped into a domain-specific 
-   `RandomizerExecutionFailedError` carrying full diagnostic context (`value_type`, `randomizer`, `kwargs`, `original_exception`).
+1. **`None` Guard:** 
+   - Returns `None` immediately if `value_type` is `None` (no exception raised).
+
+2. **Resolution Phase:** 
+   - Invokes `get_randomizer(value_type)`. If no callable is resolved, raises `RandomizerNotFoundError`.
+
+3. **Metadata Parameter Injection (`_value_type_name` mechanism):** 
+   - Checks if the resolved callable carries the `_value_type_name` metadata attribute attached 
+     by the `@value_type_name` decorator.
+   - **Standalone vs. Parameterized Randomizers:** 
+     - Simple stand-alone randomizers (like `randomize_bool`) typically take optional keyword arguments 
+       (e.g., `true_probability: float = 0.5`) that configure their behavior.
+     - Parameterized/Type-aware randomizers (like `randomize_dict`) often process complex type constructs containing 
+       subtypes (e.g., `dict[str, int]`). The `@value_type_name("dict_type")` decorator ensures that the target 
+       type hint itself is automatically tracked and bound.
+   - **Precedence Rule:** If present, `kwargs.setdefault(param_name, value_type)` automatically injects the inspected 
+     type hint into the keyword arguments *only if* the user did not explicitly supply it. Explicit user keyword arguments 
+     always take precedence over automatic metadata injection, preserving full user control while allowing 
+     all default randomizers to be called seamlessly without explicit parameter repetition.
+
+4. **Execution & Exception Wrapping:** 
+   - Executes `randomizer(**kwargs)` within a `try-except` guard. 
+   - Uncaught runtime exceptions during value generation are caught and wrapped into a domain-specific 
+     `RandomizerExecutionFailedError` carrying full diagnostic context (`value_type`, `randomizer`, `kwargs`, `original_exception`).
 
 ## Return & Exception Contract
 - **Pass-through return:** Returns `None` only for `value_type=None`.

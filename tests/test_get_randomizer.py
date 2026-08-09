@@ -1,139 +1,86 @@
 import pytest
-from typing import Any, get_origin
-
-# Target
+from typing import Literal, Union
 from simplibs.randomize.get_randomizer import get_randomizer
-
-# Registries
-from simplibs.randomize.dictionaries import (
-    GLOBAL_RANDOMIZERS,
-    SUBCLASSES_RANDOMIZERS,
-)
+from simplibs.randomize.registry import RANDOMIZERS
+from simplibs.randomize.registry.classes.LocalRegistry import LocalRegistry
 
 
-def setup_function(_):
-    """
-    Před každým testem vyčistíme registry.
-    """
-    GLOBAL_RANDOMIZERS.clear()
-    SUBCLASSES_RANDOMIZERS.clear()
+def dummy_generator_int(type_hint=None):
+    return 42
 
 
-def test_get_randomizer_none():
-    """
-    Pokud value_type je None → vrací None.
-    """
+def dummy_generator_list(type_hint=None):
+    return [1, 2, 3]
+
+
+def dummy_generator_base(type_hint=None):
+    return "base_resolved"
+
+
+def test_get_randomizer_none_guard():
+    """Verifies get_randomizer returns None immediately when input is None."""
     assert get_randomizer(None) is None
 
 
-def test_get_randomizer_direct_key_match():
-    """
-    Přímé hledání podle klíče v GLOBAL_RANDOMIZERS.
-    """
-    GLOBAL_RANDOMIZERS[int] = lambda: 123
+def test_get_randomizer_exact_lookup():
+    """Verifies step 3: exact key matching in the active registry."""
 
-    r = get_randomizer(int)
-    assert r() == 123
-
-
-def test_get_randomizer_origin_match():
-    """
-    Hledání podle origin typu → např. list[int] má origin list.
-    """
-    GLOBAL_RANDOMIZERS[list] = lambda: "LIST"
-
-    r = get_randomizer(list[int])
-    assert r() == "LIST"
-
-
-def test_get_randomizer_value_type_match():
-    """
-    Hledání podle typu hodnoty → např. hodnota 10 → typ je int.
-    """
-    GLOBAL_RANDOMIZERS[int] = lambda: 999
-
-    r = get_randomizer(10)
-    assert r() == 999
-
-
-def test_get_randomizer_subclass_match():
-    """
-    Hledání podle dědičnosti přes SUBCLASSES_RANDOMIZERS.search().
-    """
-
-    class Base:
+    class CustomType:
         pass
 
-    class Child(Base):
+    try:
+        RANDOMIZERS[CustomType] = dummy_generator_int
+        assert get_randomizer(CustomType) is dummy_generator_int
+    finally:
+        if CustomType in RANDOMIZERS._user_randomizers:
+            del RANDOMIZERS._user_randomizers[CustomType]
+
+
+def test_get_randomizer_generic_origin():
+    """Verifies step 4: generic origin resolution (e.g. list[int] resolves via list)."""
+    # list origin is typically registered by default in system defaults
+    generator = get_randomizer(list[int])
+    assert generator is not None
+
+
+def test_get_randomizer_subclass_lookup():
+    """Verifies step 6: inheritance-based subclass resolution."""
+
+    class Animal:
         pass
 
-    SUBCLASSES_RANDOMIZERS[Base] = lambda: "OK"
-
-    r = get_randomizer(Child)
-    assert r() == "OK"
-
-
-def test_get_randomizer_no_match_returns_none():
-    """
-    Pokud se nic nenajde → vrací None.
-    """
-    assert get_randomizer(str) is None
-
-
-def test_get_randomizer_priority_direct_over_origin():
-    """
-    Přímý klíč má přednost před origin typem.
-    """
-    GLOBAL_RANDOMIZERS[list] = lambda: "ORIGIN"
-    GLOBAL_RANDOMIZERS[list[int]] = lambda: "DIRECT"
-
-    r = get_randomizer(list[int])
-    assert r() == "DIRECT"
-
-
-def test_get_randomizer_priority_origin_over_value_type():
-    """
-    Origin typ má přednost před typem hodnoty.
-    """
-    GLOBAL_RANDOMIZERS[list] = lambda: "ORIGIN"
-    GLOBAL_RANDOMIZERS[int] = lambda: "VALUE"
-
-    r = get_randomizer([1, 2, 3])  # value_type = list → origin = list
-    assert r() == "ORIGIN"
-
-
-def test_get_randomizer_priority_value_type_over_subclass():
-    """
-    Typ hodnoty má přednost před subclass hledáním.
-    """
-
-    class Base:
+    class Dog(Animal):
         pass
 
-    class Child(Base):
-        pass
+    try:
+        RANDOMIZERS[Animal] = dummy_generator_base
 
-    GLOBAL_RANDOMIZERS[type(Child)] = lambda: "VALUE_TYPE"
-    SUBCLASSES_RANDOMIZERS[Base] = lambda: "SUBCLASS"
+        # Dog should resolve to Animal's randomizer via subclass search
+        assert get_randomizer(Dog) is dummy_generator_base
+    finally:
+        if Animal in RANDOMIZERS._user_randomizers:
+            del RANDOMIZERS._user_randomizers[Animal]
 
-    r = get_randomizer(Child)
-    assert r() == "VALUE_TYPE"
+
+def test_get_randomizer_local_context_support():
+    """Verifies that get_randomizer respects active local registry context scopes."""
+
+    class LocalScopedType: pass
+
+    local_reg = LocalRegistry()
+    local_reg[LocalScopedType] = dummy_generator_list
+
+    # Outside context, should not be found
+    assert get_randomizer(LocalScopedType) is None
+
+    # Inside local registry context, should be found successfully
+    with local_reg:
+        assert get_randomizer(LocalScopedType) is dummy_generator_list
 
 
-def test_get_randomizer_subclass_only_if_no_other_match():
-    """
-    Subclass hledání proběhne jen pokud:
-    - není přímý klíč
-    - není origin match
-    - není value_type match
-    """
-    class Base:
-        pass
+def test_get_randomizer_unresolvable_returns_none():
+    """Verifies that unresolvable types safely return None without throwing exceptions."""
 
-    class Child(Base):
-        pass
+    class UnregisteredType: pass
 
-    SUBCLASSES_RANDOMIZERS[Base] = lambda: "SUBCLASS"
-
-    r = get_randomizer(Child)
-    assert r() == "SUBCLASS"
+    assert get_randomizer(UnregisteredType) is None

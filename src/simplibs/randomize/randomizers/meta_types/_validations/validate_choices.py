@@ -7,15 +7,18 @@ def validate_choices(
     choices: tuple[Any, ...],
 ) -> None:
     """Validates that all passed candidate choices are registered in GLOBAL_RANDOMIZERS."""
+
     if not choices:
         return
 
-    from ....dictionaries import GLOBAL_RANDOMIZERS
+    from ....registry.state import get_current_registry
+
+    _RANDOMIZERS = get_current_registry()
 
     unknown_types = tuple(
         item
         for item in choices
-        if item not in GLOBAL_RANDOMIZERS
+        if item not in _RANDOMIZERS
     )
 
     if unknown_types:
@@ -23,14 +26,20 @@ def validate_choices(
             error_name="UNSUPPORTED CHOICE TYPES",
             label="choices",
             value=unknown_types,
-            problem=f"The following candidate types do not have registered randomizers in global scope: {unknown_types!r}.",
-            expected="Registered types (built-in defaults, USER_RANDOMIZERS, or SUBCLASSES_RANDOMIZERS).",
-            how_to_fix=(
-                "If these are valid local types or custom instances, disable global validation by passing 'validate=False'.",
-                "Example: randomize_any(MyLocalType, validate=False)",
-                "Alternatively, register a randomizer globally via USER_RANDOMIZERS.add(MyLocalType, my_randomizer).",
+            problem=(
+                "The provided choices contain unsupported types for Any.",
+                f"Unsupported items: {unknown_types!r}.",
             ),
-            context="Validation of candidate types against GLOBAL_RANDOMIZERS in randomize_any().",
+            expected="Registered types in global scope.",
+            how_to_fix=(
+                "For Any, you can only specify choices using defined types.",
+                "You can register them globally as: USER_RANDOMIZERS.add(MyLocalType, my_randomizer).",
+                "Alternatively, if you are using a local registry, use its instance methods",
+                "instead of global registry functions, which will automatically include your defined items.",
+                "You can also suppress validation if you are certain about the values.",
+                "Example: randomize_any(MyLocalType, validate=False)",
+            ),
+            context="Validation of candidate types in randomize_any().",
             exception=TypeError,
         )
 

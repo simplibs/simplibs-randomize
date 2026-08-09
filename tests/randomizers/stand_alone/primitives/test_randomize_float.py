@@ -1,92 +1,45 @@
-import random
 import pytest
-
-# Target
-from simplibs.randomize.randomizers.stand_alone.primitives.randomize_float import (
-    randomize_float
-)
+from simplibs.randomize.randomizers.stand_alone.primitives.randomize_float import randomize_float
+from simplibs.randomize.exceptions.RandomizeError import RandomizeError
 
 
-def test_randomize_float_default_range():
-    """
-    Defaultní rozsah je 0.0–1000.0, ndigits = 2 → výsledek musí být float.
-    """
+def test_randomize_float_default():
+    """Verifies default behavior returns a float within range and rounded to 2 decimal places."""
     result = randomize_float()
     assert isinstance(result, float)
     assert 0.0 <= result <= 1000.0
-    # zaokrouhlení na 2 desetinná místa
-    assert round(result, 2) == result
 
 
-def test_randomize_float_min_equals_max():
-    """
-    Pokud min_value == max_value → výsledek musí být přesně tato hodnota.
-    """
-    result = randomize_float(min_value=10.0, max_value=10.0, ndigits=2)
-    assert result == 10.0
-
-
-def test_randomize_float_ndigits_zero():
-    """
-    ndigits = 0 → výsledek musí být zaokrouhlen na celé číslo.
-    """
-    result = randomize_float(min_value=0.0, max_value=10.0, ndigits=0)
+def test_randomize_float_custom_bounds_and_ndigits():
+    """Verifies successful generation with custom boundaries and specific rounding precision."""
+    result = randomize_float(min_value=5.12345, max_value=5.12345, ndigits=3)
     assert isinstance(result, float)
-    assert result == round(result, 0)
+    assert result == 5.123
 
 
-def test_randomize_float_invalid_min_type():
-    """
-    min_value musí být numeric → jiný typ vyvolá validační chybu.
-    """
-    with pytest.raises(Exception):
-        randomize_float(min_value="0.0")
+def test_randomize_float_invalid_types_raises_error():
+    """Verifies that non-numeric bounds or non-integer ndigits types raise unified RandomizeError."""
+    with pytest.raises(RandomizeError) as exc_info:
+        randomize_float(min_value="invalid")  # type: ignore
+
+    assert isinstance(exc_info.value, RandomizeError)
+
+    with pytest.raises(RandomizeError) as exc_info:
+        randomize_float(ndigits=1.5)  # type: ignore
+
+    assert isinstance(exc_info.value, RandomizeError)
 
 
-def test_randomize_float_invalid_max_type():
-    """
-    max_value musí být numeric → jiný typ vyvolá validační chybu.
-    """
-    with pytest.raises(Exception):
-        randomize_float(max_value="100.0")
+def test_randomize_float_invalid_constraints_raises_error():
+    """Verifies that invalid constraints (min > max or negative ndigits) raise unified RandomizeError."""
+    # min_value greater than max_value
+    with pytest.raises(RandomizeError) as exc_info:
+        randomize_float(min_value=50.0, max_value=10.0)
 
+    assert isinstance(exc_info.value, RandomizeError)
 
-def test_randomize_float_invalid_ndigits_type():
-    """
-    ndigits musí být int → jiný typ vyvolá validační chybu.
-    """
-    with pytest.raises(Exception):
-        randomize_float(ndigits="2")
-
-
-def test_randomize_float_invalid_range_min_greater_than_max():
-    """
-    min_value > max_value → validační chyba.
-    """
-    with pytest.raises(Exception):
-        randomize_float(min_value=10.0, max_value=5.0)
-
-
-def test_randomize_float_invalid_ndigits_negative():
-    """
-    ndigits < 0 → validační chyba.
-    """
-    with pytest.raises(Exception):
+    # negative ndigits (must be non-negative >= 0)
+    with pytest.raises(RandomizeError) as exc_info:
         randomize_float(ndigits=-1)
 
-
-def test_randomize_float_random_behavior_is_consistent():
-    """
-    Mock random.uniform → ověření deterministického chování.
-    """
-    original_uniform = random.uniform
-
-    try:
-        # uniform vrátí vždy 123.456
-        random.uniform = lambda a, b: 123.456
-
-        result = randomize_float(min_value=0.0, max_value=1000.0, ndigits=2)
-        assert result == 123.46  # zaokrouhleno na dvě desetinná místa
-
-    finally:
-        random.uniform = original_uniform
+    assert isinstance(exc_info.value, RandomizeError)

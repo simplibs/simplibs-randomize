@@ -11,8 +11,8 @@ Provides specialized exception raising and validation helper utilities for rando
 
 ## Exported Functions
 
-| Function                        | Description                                                                                     |
-| :------------------------------ | :---------------------------------------------------------------------------------------------- |
-| `raise_randomizer_execution_failed` | Wraps runtime exceptions into a structured `RandomizeError` during generation.              |
-| `raise_randomizer_not_found`    | Signals unresolvable target types or annotations during registry lookup.                       |
+| Function                            | Description                                                                                     |
+| :---------------------------------- | :---------------------------------------------------------------------------------------------- |
+| `raise_randomizer_execution_failed` | Wraps runtime exceptions into a structured `RandomizeError` during generation.                  |
+| `raise_randomizer_not_found`        | Signals unresolvable target types or annotations during registry lookup.                        |
 """

@@ -24,7 +24,7 @@ def test_randomize_error_skip_locations() -> None:
     and reflected in the instantiated error.
     """
     err = RandomizeError(message="X")
-    assert "simplibs/random" in err.skip_locations
+    assert "simplibs/random" in err._skip_locations
 
 
 def test_randomize_error_str_contains_error_name() -> None:

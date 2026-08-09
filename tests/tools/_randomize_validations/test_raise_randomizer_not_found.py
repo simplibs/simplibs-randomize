@@ -1,38 +1,47 @@
 import pytest
 from typing import Any
 # Test tools
-from simplibs.exception.testing import assert_exception_function
+from simplibs.exception.testing import (
+    assert_exception_function,
+)
 # Tested file
-from simplibs.randomize.randomizers.type_aware.structural._validations.registry.raise_randomizer_not_found import raise_randomizer_not_found
+from simplibs.randomize.tools._randomize_validations.raise_randomizer_not_found import raise_randomizer_not_found
 # Exception
 from simplibs.randomize.exceptions import RandomizeError
 
 
-# Helper type for testing
-class CustomTargetType:
+# Dummy custom type for testing
+class CustomUnregisteredType:
     pass
 
 
 # ---------------------------------------------------------
-# Test for negative path (global lookup)
+# Test for negative path (raises exception directly)
 # ---------------------------------------------------------
 
-def test_raise_randomizer_not_found_global(subtests) -> None:
-    """Test that raise_randomizer_not_found raises RandomizeError with global lookup context."""
+@pytest.mark.parametrize(
+    "value_type",
+    [
+        CustomUnregisteredType,
+        str,
+    ],
+)
+def test_raise_randomizer_not_found(subtests, value_type) -> None:
+    """Test that missing randomizers raise RandomizeError with correct context and remediation instructions."""
 
-    type_name = getattr(CustomTargetType, "__name__", str(CustomTargetType))
+    type_name = getattr(value_type, "__name__", str(value_type))
 
     assert_exception_function(
         subtests,
         raise_randomizer_not_found,
 
-        invalid_params=(CustomTargetType,),
+        invalid_params=(value_type,),
         exception_type=RandomizeError,
 
         error_name="RANDOMIZER_NOT_FOUND",
         exception=KeyError,
         label="value_type",
-        value=CustomTargetType,
+        value=value_type,
         problem=(
             f"No registered randomizer found for '{type_name}'.",
             "The system cannot generate values for this type.",
@@ -40,53 +49,11 @@ def test_raise_randomizer_not_found_global(subtests) -> None:
         expected="A built-in supported type or a custom registered generator.",
         context=(
             f"Target type: {type_name}",
-            f"Type representation: {CustomTargetType!r}",
-            "Lookup scope: GLOBAL_RANDOMIZERS, SUBCLASSES_RANDOMIZERS, USER_RANDOMIZERS",
+            f"Type representation: {value_type!r}",
         ),
         how_to_fix=(
             f"Register a custom randomizer for '{type_name}':",
-            "USER_RANDOMIZERS.add(CustomTargetType, my_generator_func)",
-            "Or verify that the target type was specified correctly.",
-        ),
-
-        verbose=False
-    )
-
-
-# ---------------------------------------------------------
-# Test for negative path (local lookup)
-# ---------------------------------------------------------
-
-def test_raise_randomizer_not_found_local(subtests) -> None:
-    """Test that raise_randomizer_not_found raises RandomizeError with local lookup context."""
-
-    type_name = getattr(CustomTargetType, "__name__", str(CustomTargetType))
-
-    assert_exception_function(
-        subtests,
-        raise_randomizer_not_found,
-
-        invalid_params=(CustomTargetType,),
-        invalid_kwargs={"local": True},
-        exception_type=RandomizeError,
-
-        error_name="RANDOMIZER_NOT_FOUND",
-        exception=KeyError,
-        label="value_type",
-        value=CustomTargetType,
-        problem=(
-            f"No registered randomizer found for '{type_name}'.",
-            "The system cannot generate values for this type.",
-        ),
-        expected="A built-in supported type or a custom registered generator.",
-        context=(
-            f"Target type: {type_name}",
-            f"Type representation: {CustomTargetType!r}",
-            "Lookup scope: LOCAL_RANDOMIZERS GLOBAL_RANDOMIZERS, SUBCLASSES_RANDOMIZERS, USER_RANDOMIZERS",
-        ),
-        how_to_fix=(
-            f"Register a custom randomizer for '{type_name}':",
-            "local_randomizer.add(CustomTargetType, my_generator_func)",
+            f"RANDOMIZERS.add({type_name}, my_generator_func)",
             "Or verify that the target type was specified correctly.",
         ),
 

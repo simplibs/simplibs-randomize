@@ -22,7 +22,6 @@ def randomize_dict(
     *,
     min_length: int = 1,
     max_length: int = 5,
-    _registry: RandomizersRegistry = GLOBAL_RANDOMIZERS
 ) -> dict[Any, Any]:
     """
     Generates a random dictionary based on a parameterized dictionary type hint.

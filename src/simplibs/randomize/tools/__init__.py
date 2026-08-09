@@ -1,29 +1,26 @@
 # Inners
-from .bulk_processor import bulk_randomizer
 from .decorator import value_type_name
-from .local_randomizers import LocalRandomizers
-
-
-__all__ = [
-    "LocalRandomizers",
-    "bulk_randomizer",
-    "value_type_name",
-]
+from ._bulk_helpers import process_item
+from ._randomize_validations import (
+    raise_randomizer_not_found,
+    raise_randomizer_execution_failed
+)
 
 
 _DESIGN_NOTES = """
 # Tools Master Package
 
 ## Purpose
-Consolidates higher-level auxiliary tools, localized registries, decorators, and internal validation 
-logic for the randomizer subsystem into a unified toolset.
+Consolidates higher-level auxiliary tools, localized decorators, bulk processing components, 
+and internal exception/validation helpers for the randomizer subsystem into a unified toolset.
 
 ## Package Architecture & Components
 
-| Component / Subpackage       | Type                | Description                                                                                     |
-| :--------------------------- | :------------------ | :---------------------------------------------------------------------------------------------- |
-| **`bulk_randomizer`**        | Utility Function    | Enables batch randomization and lookup for positional and mapping-based type specifications.      |
-| **`value_type_name`**        | Decorator           | Marks target function parameters to automatically receive target type metadata during resolution.|
-| **`LocalRandomizers`**       | Registry Class      | Contextual dictionary registry allowing isolated rule overrides with global fallbacks.          |
-| **`_randomize_validations`** | Internal Helpers    | Encapsulates raise helper routines used by the core `randomize()` function in the package root. |
+| Component / Subpackage                  | Type                | Description                                                                                         |
+| :-------------------------------------- | :------------------ | :-------------------------------------------------------------------------------------------------- |
+| **`value_type_name`**                   | Decorator           | Marks a function parameter to automatically receive target type hint metadata during `randomize()`. |
+| **`process_item`**                      | Internal Helper     | Dispatches single items to `get_randomizer` or `randomize` based on the execution mode flag.        |
+| **`raise_randomizer_not_found`**        | Validate Function   | Signals unresolvable target types or annotations during registry lookup.                            |
+| **`raise_randomizer_execution_failed`** | Validate Function   | Wraps runtime exceptions into a structured `RandomizeError` during generation.                      |
+
 """

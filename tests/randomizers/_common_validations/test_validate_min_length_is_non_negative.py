@@ -57,7 +57,6 @@ def test_valid_values(subtests, min_length, type_name) -> None:
 def test_invalid_values(subtests, min_length, type_name) -> None:
     """Test that negative min_length raises RandomizeError."""
 
-    # Dynamické sestavení hodnot přesně tak, jak to dělá testovaná funkce
     func_name = f"randomize_{type_name}"
     value_type_example = _get_value_type_example(type_name)
     param_example = "min_length=0"

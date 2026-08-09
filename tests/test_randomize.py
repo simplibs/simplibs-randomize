@@ -1,127 +1,93 @@
 import pytest
-
-# Target
-from simplibs.randomize.randomize.randomize import randomize
-
-# Registries
-from simplibs.randomize.dictionaries import (
-    GLOBAL_RANDOMIZERS,
-    SUBCLASSES_RANDOMIZERS,
-)
-
-# Exceptions
-from simplibs.randomize.exceptions import RandomizeError
+from simplibs.randomize.randomize import randomize
+from simplibs.randomize.registry import RANDOMIZERS
+from simplibs.randomize.exceptions.RandomizeError import RandomizeError
 
 
-def setup_function(_):
-    """
-    Před každým testem vyčistíme registry.
-    """
-    GLOBAL_RANDOMIZERS.clear()
-    SUBCLASSES_RANDOMIZERS.clear()
+def dummy_generator_success(type_hint=None, prefix="val"):
+    return f"{prefix}_generated"
 
 
-def test_randomize_none():
-    """
-    Pokud value_type je None → randomize() vrací None.
-    """
+def dummy_generator_with_metadata(type_hint=None, target_type=None):
+    return f"typed_{target_type.__name__ if hasattr(target_type, '__name__') else str(target_type)}"
+
+
+def dummy_generator_failing(type_hint=None):
+    raise ValueError("Internal generation error")
+
+
+def test_randomize_none_guard():
+    """Verifies randomize returns None immediately when input is None."""
     assert randomize(None) is None
 
 
-def test_randomize_direct_key_match():
-    """
-    Přímé hledání randomizéru přes GLOBAL_RANDOMIZERS.
-    """
-    GLOBAL_RANDOMIZERS[int] = lambda: 123
-    assert randomize(int) == 123
+def test_randomize_success_and_kwargs():
+    """Verifies successful randomization with custom kwargs passed to the generator."""
 
-
-def test_randomize_origin_match():
-    """
-    Hledání přes origin typu (např. list[int] → origin list).
-    """
-    GLOBAL_RANDOMIZERS[list] = lambda: "LIST"
-    assert randomize(list[int]) == "LIST"
-
-
-def test_randomize_value_type_match():
-    """
-    Hledání podle typu hodnoty (např. hodnota 10 → typ int).
-    """
-    GLOBAL_RANDOMIZERS[int] = lambda: 999
-    assert randomize(10) == 999
-
-
-def test_randomize_subclass_match():
-    """
-    Hledání přes SUBCLASSES_RANDOMIZERS.search().
-    """
-
-    class Base:
+    class CustomType:
         pass
 
-    class Child(Base):
+    try:
+        RANDOMIZERS[CustomType] = dummy_generator_success
+        result = randomize(CustomType, prefix="test")
+        assert result == "test_generated"
+    finally:
+        if CustomType in RANDOMIZERS._user_randomizers:
+            del RANDOMIZERS._user_randomizers[CustomType]
+
+
+def test_randomize_not_found_raises_error():
+    """Verifies RandomizeError is raised when target type cannot be resolved."""
+
+    class UnregisteredType: pass
+
+    with pytest.raises(RandomizeError) as exc_info:
+        randomize(UnregisteredType)
+
+    assert isinstance(exc_info.value, RandomizeError)
+
+
+def test_randomize_metadata_injection():
+    """Verifies automatic injection of value_type via _value_type_name attribute metadata."""
+
+    class MetaType:
         pass
 
-    SUBCLASSES_RANDOMIZERS[Base] = lambda: "OK"
-    assert randomize(Child) == "OK"
+    # Simulate decorator setting _value_type_name on callable
+    dummy_generator_with_metadata._value_type_name = "target_type"
+
+    try:
+        RANDOMIZERS[MetaType] = dummy_generator_with_metadata
+        result = randomize(MetaType)
+        assert result == "typed_MetaType"
+
+        # Verify explicit kwargs take precedence over automatic injection
+        result_explicit = randomize(MetaType, target_type=str)
+        assert result_explicit == "typed_str"
+    finally:
+        if hasattr(dummy_generator_with_metadata, "_value_type_name"):
+            delattr(dummy_generator_with_metadata, "_value_type_name")
+        if MetaType in RANDOMIZERS._user_randomizers:
+            del RANDOMIZERS._user_randomizers[MetaType]
 
 
-def test_randomize_not_found_raises():
-    """
-    Pokud randomizér není nalezen → raise_randomizer_not_found.
-    """
-    with pytest.raises(Exception):
-        randomize(str)
-
-
-def test_randomize_passes_kwargs_to_randomizer():
-    """
-    randomize() musí předat kwargs přímo randomizéru.
-    """
-    GLOBAL_RANDOMIZERS[int] = lambda *, x: x + 10
-    assert randomize(int, x=5) == 15
-
-
-def test_randomize_value_type_name_injected():
-    """
-    Pokud randomizér má atribut _value_type_name → randomize() doplní typ do kwargs.
+def test_randomize_execution_failure_wraps_exception():
+    """Verifies that runtime exceptions during generation are caught and wrapped into unified RandomizeError
+    while preserving native exception ancestry (like ValueError) via dynamic inheritance.
     """
 
-    @value_type_name("dict_type")
-    def fake_randomizer(*, dict_type):
-        return dict_type
+    class FailingType:
+        pass
 
-    GLOBAL_RANDOMIZERS[dict] = fake_randomizer
+    try:
+        RANDOMIZERS[FailingType] = dummy_generator_failing
 
-    result = randomize(dict)
-    assert result is dict  # randomizér dostal dict_type=dict
+        with pytest.raises(RandomizeError) as exc_info:
+            randomize(FailingType)
 
+        # Verify dynamic inheritance allows catching via the native exception type as well
+        assert isinstance(exc_info.value, ValueError)
 
-def test_randomize_value_type_name_does_not_override_existing_kwarg():
-    """
-    Pokud už kwargs obsahuje parametr, dekorátor ho nesmí přepsat.
-    """
-
-    @value_type_name("t")
-    def fake_randomizer(*, t):
-        return t
-
-    GLOBAL_RANDOMIZERS[int] = fake_randomizer
-
-    result = randomize(int, t="USER")
-    assert result == "USER"
-
-
-def test_randomize_randomizer_exception_wrapped():
-    """
-    Pokud randomizér vyhodí výjimku → randomize() ji musí zabalit do RandomizeError.
-    """
-
-    def bad_randomizer():
-        raise ValueError("FAIL")
-
-    GLOBAL_RANDOMIZERS[int] = bad_randomizer
-
-    with pytest.raises(RandomizeError):
-        randomize(int)
+    finally:
+        if FailingType in RANDOMIZERS._user_randomizers:
+            del RANDOMIZERS._user_randomizers[FailingType]
