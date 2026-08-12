@@ -1,37 +1,14 @@
 import uuid
-# Inners
-from ._validations.uuid import (
-    validate_version_is_int,
-    validate_version_is_supported,
-)
 
 
-def randomize_uuid(
-    *,
-    version: int = 4
-) -> uuid.UUID:
+def randomize_uuid() -> uuid.UUID:
     """
-    Generates a random UUID.
-
-    Parameters:
-        version (int, optional):
-            UUID version specification (currently supports version 4 - random).
-            Defaults to 4.
+    Generates a random UUID version 4.
 
     Returns:
         uuid.UUID:
             Random UUID object.
     """
-
-    # 1. Validations
-    if not (
-        type(version) is int
-        and version == 4
-    ):
-        validate_version_is_int(version)
-        validate_version_is_supported(version)
-
-    # 2. Calculation
     return uuid.uuid4()
 
 
@@ -47,18 +24,14 @@ _DESIGN_NOTES = """
 
 ## Purpose & Architecture
 `randomize_uuid` is a special stand-alone randomizer designed to produce 
-standardized UUID instances, currently focused on randomly generated (Version 4) UUIDs.
+standardized UUID instances, generating random (Version 4) UUIDs.
 
 ## Design & Implementation Details
-- Fast-path Validation: Ensures `version` is strictly an integer equal to `4`. 
-  Delegates to specialized validation functions if the value or type fails to match.
+- Parameterless Design: Operates without parameters since version 4 is the universal standard 
+  for random UUID generation, keeping the invocation clean and direct.
 - Generation Engine: Directly calls Python standard library `uuid.uuid4()`, 
   which generates a cryptographically pseudorandom UUID v4.
-- Extensibility: Designed with a `version` parameter to allow future 
-  support for other UUID versions (e.g., v1 or v7) if needed.
 
 ## Default Values & Edge Cases
-- Default: `version = 4`.
-- Version Constraint: Passing versions other than 4 will trigger boundary validation 
-  failures (`validate_version_is_supported`).
+- Execution: Always produces a cryptographically secure random UUIDv4 without requiring configuration parameters.
 """

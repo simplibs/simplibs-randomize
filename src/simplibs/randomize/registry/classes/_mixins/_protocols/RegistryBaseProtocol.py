@@ -23,6 +23,7 @@ class RegistryBaseProtocol(Protocol[K, V]):
     # ------------------------------------------------------------------
 
     _default_randomizers: Mapping[K, V]
+    _context_tokens: list = []
 
     # ------------------------------------------------------------------
     # Mapping / MutableMapping Interface (Core)

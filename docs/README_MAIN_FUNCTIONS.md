@@ -1,197 +1,291 @@
-# ⚙️ Core Operations & Pipeline Reference
+# ⚙️ Core Functions: `get_randomizer`, `randomize` & `bulk_randomizer`
 
-Tento dokument detailně popisuje tři hlavní funkce balíčku `simplibs.randomize`, které tvoří výsadní operativní rozhraní celé knihovny:
+This document covers the three top-level functions that make up the library's main
+operational interface, plus the small internal helpers that power `bulk_randomizer`.
 
-* **`get_randomizer(value_type)`**: Vyhledávací dispečer pro získání příslušného generátoru.
-* **`randomize(value_type, **kwargs)`**: Zastřešující fasáda pro přímé vygenerování náhodné hodnoty.
-* **`bulk_randomizer(*items, get_randomizers=False)`**: Hromadné zpracování více typových specifikací najednou.
+* **`get_randomizer(value_type)`** — the resolution engine.  
+  Finds the matching randomizer callable for a type, without calling it.
+
+
+* **`randomize(value_type, **kwargs)`** — the execution facade.  
+Resolves *and* immediately generates a value.
+
+
+* **`bulk_randomizer(*items, get_randomizers=False)`** — the batch layer.  
+Runs either of the above across many type specifications at once.
+
+
+All three are context-aware: they resolve against whichever registry is currently active
+— the global `RANDOMIZERS` singleton by default, or a `LocalRegistry` if one is active via `with`.  
+See [`README_REGISTRY_OVERVIEW.md`](README_REGISTRY_OVERVIEW.md#3-state-logic-_current_registry--get_current_registry)
+for the full mechanism behind that.
 
 ---
 
-## 🧭 Obsah (Table of Contents)
+## 🧭 Table of Contents
 
-- [1. `get_randomizer`](#1-get_randomizer)
-  - [Popis a účel](#popis-a-účel)
-  - [Parametry a návratová hodnota](#parametry-a-návratová-hodnota)
-  - [Příklad použití](#příklad-použití)
-  - [Pohled pod pokličku: 5-kroková vyhledávací pipeline](#pohled-pod-pokličku-5-kroková-vyhledávací-pipeline)
-- [2. `randomize`](#2-randomize)
-  - [Popis a účel](#popis-a-účel-1)
-  - [Parametry a návratová hodnota](#parametry-a-návratová-hodnota-1)
-  - [Výjimky](#výjimky)
-  - [Příklad použití](#příklad-použití-1)
-  - [Pohled pod pokličku: Exekuční proces a vkládání metadat](#pohled-pod-pokličku-exekuční-proces-a-vkládání-metadat)
-- [3. `bulk_randomizer`](#3-bulk_randomizer)
-  - [Popis a účel](#popis-a-účel-2)
-  - [Parametry a návratová hodnota](#parametry-a-návratová-hodnota-2)
-  - [Příklady použití (Sekvence i Slovník)](#příklady-použití-sekvence-i-slovník)
-  - [Pohled pod pokličku: Vnitřní rozklad a zpracování Kwargs](#pohled-pod-pokličku-vnitřní-rozklad-a-zpracování-kwargs)
+* [1. `get_randomizer`](#1-get_randomizer)
+* [2. `randomize`](#2-randomize)
+* [3. `bulk_randomizer`](#3-bulk_randomizer)
+  * [`process_item`](#process_item)
+  * [`extract_type_and_kwargs`](#extract_type_and_kwargs)
 
 ---
 
 ## 1. `get_randomizer`
 
-### Popis a účel
-Funkce `get_randomizer` slouží jako vyhledávací dispečer systému. Na základě zadané typové nápovědy, třídy nebo objektu prohledá dostupné registry a vrátí odpovídající callable generátor (funkci), **aniž by vygenerovanou hodnotu ihned spouštěla**. Pokud generátor pro daný typ neexistuje nebo je vstup `None`, bezpečně vrátí `None`.
+The resolution dispatcher of the library. Given a type hint, class, or object, it
+searches the active registry and returns the matching generator **callable** — without
+invoking it. If nothing matches, or the input is `None`, it safely returns `None` rather
+than raising.
 
-### Parametry a návratová hodnota
-- **`value_type`** (*Any*, optional): Typová nápověda, třída nebo objekt, pro který se má vyhledat randomizér. Výchozí hodnota je `None`.
-- **Návratová hodnota** (*Callable | None*): Spustitelná funkce generátoru, nebo `None`, pokud nebyl nalezen žádný odpovídající randomizér.
+**Parameters:**
+* `value_type` (*Any*, optional): Type hint, class, or object to resolve a randomizer
+  for. Defaults to `None`.
 
-### Příklad použití
+**Returns:**
+* `Any`: The resolved generator callable, or `None` if unresolved or `value_type` is
+  `None`.
+
+**Example usage:**
 ```python
 from simplibs.randomize import get_randomizer
 
-# Získání generátoru pro int bez jeho okamžitého spuštění
+# Get the generator without running it yet
 int_generator = get_randomizer(int)
 if int_generator:
     value = int_generator(min_value=10, max_value=20)
 
-# Získání generátoru pro složitější typ
+# Works for generic type hints too
 list_generator = get_randomizer(list[str])
-
 ```
 
-### Pohled pod pokličku: 5-kroková vyhledávací pipeline
-
-Při vyhledávání se postupuje podle následující striktně definované logiky:
-
+**Under the hood:**
 ```python
-# 1. Filter out None value
-if value_type is None:
+def get_randomizer(
+    value_type: Any = None,
+) -> Any:
+    # 1. Filter out None value
+    if value_type is None:
+        return None
+
+    # 2. Retrieve the active registry (supporting local overrides via context or fallback)
+    _RANDOMIZERS = get_current_registry()
+
+    # 3. Direct key lookup
+    if value_type in _RANDOMIZERS:
+        return _RANDOMIZERS[value_type]
+
+    # 4. Origin type lookup (for generic type hints like list[int], dict[str, Any])
+    _origin = get_origin(value_type)
+    if _origin is not None and _origin in _RANDOMIZERS:
+        return _RANDOMIZERS[_origin]
+
+    # 5. Value type lookup (resolves types via type(value_type))
+    _value_type = type(value_type)
+    if _value_type in _RANDOMIZERS:
+        return _RANDOMIZERS[_value_type]
+
+    # 6. Inheritance search (subclass lookup)
+    if _RANDOMIZERS.has_subclasses():
+        return _RANDOMIZERS.subclass_search(value_type)
+
+    # 7. Not found
     return None
-
-# 2. Direct key lookup
-if value_type in GLOBAL_RANDOMIZERS:
-    return GLOBAL_RANDOMIZERS[value_type]
-
-# 3. Origin type lookup (for generic type hints like list[int], dict[str, Any])
-_origin = get_origin(value_type)
-if _origin is not None and _origin in GLOBAL_RANDOMIZERS:
-    return GLOBAL_RANDOMIZERS[_origin]
-
-# 4. Value type lookup (resolves types via type(value_type))
-_value_type = type(value_type)
-if _value_type in GLOBAL_RANDOMIZERS:
-    return GLOBAL_RANDOMIZERS[_value_type]
-
-# 5. Inheritance search (subclass lookup)
-if SUBCLASSES_RANDOMIZERS:
-    return SUBCLASSES_RANDOMIZERS.search(value_type)
-
-# 6. Not found
-return None
-
 ```
 
-[▲ Zpět na obsah](https://www.google.com/search?q=%23-obsah-table-of-contents)
+### The resolution pipeline, step by step
+
+1. **`None` guard.** Returns `None` immediately — this is what allows optional fields or
+   unset type hints to pass through harmlessly instead of forcing every caller to check
+   for `None` first.
+
+
+2. **Active registry acquisition (`_RANDOMIZERS = get_current_registry()`).** This is
+   the step that makes the whole registry system transparent. It doesn't hardcode a
+   reference to the global `RANDOMIZERS` singleton — instead it asks "what registry is
+   active right now?" If a `LocalRegistry` is currently active via a `with` block (or
+   via its own `.get_randomizer(...)` / `.randomize(...)` methods), *that* instance is
+   used for every step below instead. See
+   [`get_current_registry`](README_REGISTRY_OVERVIEW.md#get_current_registry) for the
+   full explanation.
+   > The variable is deliberately named `_RANDOMIZERS` (capitalized) even though it may
+     hold a `LocalRegistry` — it's a mental anchor: in the overwhelming majority of
+     calls, it *is* the global singleton, and the capitalized spelling keeps that
+     association visible at a glance.
+
+
+3. **Exact key lookup (`value_type in _RANDOMIZERS`).** Handles direct matches: `int`,
+   `str`, `Literal['a', 'b']`, `Union[...]`, or any custom type explicitly registered.
+
+
+4. **Generic origin resolution (`get_origin(value_type)`).** Unwraps parameterized
+   generics down to their origin — `list[int]` → `list`, `dict[str, Any]` → `dict` — so
+   the container-level randomizer can take over and handle the inner type arguments
+   itself.
+
+
+5. **Value type inspection (`type(value_type)`).** Falls back to inspecting the type of
+   the input itself.
+   > **Design note on Enums:** custom `Enum` subclasses are deliberately intercepted
+     here, because `type(SomeEnum)` evaluates to `EnumType`/`EnumMeta`. This means that
+     unless a specific `Enum` subclass is explicitly registered as a user override, step
+     6 (subclass search) never even gets a chance to run for it — step 5 already
+     resolves it first.
+
+
+6. **Subclass search (`_RANDOMIZERS.subclass_search(value_type)`).** A linear
+   `issubclass()` scan across registered base types. Automatically skipped entirely if
+   the active registry reports `has_subclasses() == False`, avoiding wasted work when no
+   inheritance-based overrides exist.
+
+
+7. **Not found → `None`.** No exception. This exception-free contract is what lets
+   `randomize()` decide, on its own terms, how to react to an unresolved type.
+
+[▲ Back to top](#-table-of-contents)
 
 ---
 
 ## 2. `randomize`
 
-### Popis a účel
+The library's main entry-point facade. In one call, it resolves the matching randomizer
+(via `get_randomizer`), automatically injects the original type hint back into the call
+if the randomizer needs it, executes it, and returns the generated value — wrapping any
+runtime failure into a domain-specific exception.
 
-Hlavní vstupní fasáda celé knihovny. Funkce v jednom kroku vyhledá vhodný generátor (pomocí `get_randomizer`), automaticky do něj předá potřebná metadata (pokud generátor vyžaduje původní typovou nápovědu) a vrátí výslednou vygenerovanou náhodnou hodnotu.
+**Parameters:**
+* `value_type` (*Any*, optional): Target type hint, class, or type construct (`int`,
+  `str`, `dict[str, int]`, `Union[int, str]`, ...). Defaults to `None`.
+* `**kwargs` (*Any*): Extra keyword parameters forwarded directly to the resolved
+  randomizer (e.g. `min_value`, `max_length`).
 
-### Parametry a návratová hodnota
+**Returns:**
+* `Any`: The generated random value, or `None` if `value_type` is `None`.
 
-* **`value_type`** (*Any*, optional): Požadovaný typ, typová nápověda nebo struktura (`int`, `str`, `list[int]`, `Union[int, str]`). Výchozí hodnota je `None`.
-* **`**kwargs`** (*Any*): Doplňkové pojmenované parametry předávané přímo nalezenému generátoru (např. `min_value`, `max_length`).
-* **Návratová hodnota** (*Any*): Vygenerovaná náhodná hodnota daného typu, nebo `None`, pokud je `value_type` roven `None`.
+**Raises:**
+* `RandomizerNotFoundError`: If no matching randomizer could be resolved for
+  `value_type`.
+* `RandomizerExecutionFailedError`: If the resolved randomizer raises during execution.
 
-### Výjimky
-
-* **`RandomizerNotFoundError`**: Vyvstane, pokud se pro zadaný `value_type` nepodaří dohledat žádný vyhovující generátor.
-* **`RandomizerExecutionFailedError`**: Vyvstane, pokud během samotného běhu generátoru dojde k neočekávané chybě.
-
-### Příklad použití
-
+**Example usage:**
 ```python
 from simplibs.randomize import randomize
 
-# Jednoduché vygenerování základních typů
+# Simple primitives
 age = randomize(int, min_value=18, max_value=99)
 name = randomize(str, min_length=5, max_length=10)
 
-# Vygenerování složitých struktur
+# Nested / composite structures
 data = randomize(dict[str, list[int]])
-
 ```
 
-### Pohled pod pokličku: Exekuční proces a vkládání metadat
-
-> **Poznámka:** Vlastnost `_value_type_name` je v generátorech (které vyžadují přístup k plné typové nápovědě, např. kolekce nebo `Union`) definována pomocí speciálního dekorátoru `@value_type_name`. Funkce `randomize` ji automaticky rozpozná a vloží originální `value_type` do argumentů.
-
+**Under the hood:**
 ```python
-# 1. Filter out None value input
-if value_type is None:
-    return None
+def randomize(
+    value_type: Any = None,
+    **kwargs: Any,
+) -> Any:
+    # 1. Filter out None value input
+    if value_type is None:
+        return None
 
-# 2. Resolve randomizer callable or raise error
-randomizer = get_randomizer(value_type)
-if randomizer is None:
-    raise_randomizer_not_found(value_type)
+    # 2. Resolve randomizer callable or raise error
+    randomizer = get_randomizer(value_type)
+    if randomizer is None:
+        raise_randomizer_not_found(value_type)
 
-# 3. Inject value_type into kwargs via _value_type_name metadata (if present)
-param_name = getattr(randomizer, "_value_type_name", None)
-if param_name is not None:
-    # kwargs.setdefault garantuje, že ručně předané kwargs mají přednost před automatickým vkládáním metadat
-    kwargs.setdefault(param_name, value_type)
+    # 3. Inject value_type into kwargs via _value_type_name metadata (if present)
+    param_name = getattr(randomizer, "_value_type_name", None)
+    if param_name is not None:
+        kwargs.setdefault(param_name, value_type)
 
-# 4. Compute and return generated value wrapped in error safety
-try:
-    return randomizer(**kwargs)
+    # 4. Compute and return generated value wrapped in error safety
+    try:
+        return randomizer(**kwargs)
 
-# 5. Handle unexpected runtime execution failure
-except Exception as err:
-    randomizer: Callable[..., Any]
-    raise_randomizer_execution_failed(
-        value_type=value_type,
-        randomizer=randomizer,
-        kwargs=kwargs,
-        original_exception=err,
-    )
-
+    # 5. Handle unexpected runtime execution failure
+    except Exception as err:
+        randomizer: Callable[..., Any]
+        raise_randomizer_execution_failed(
+            value_type=value_type,
+            randomizer=randomizer,
+            kwargs=kwargs,
+            original_exception=err,
+        )
 ```
 
-[▲ Zpět na obsah](https://www.google.com/search?q=%23-obsah-table-of-contents)
+### Execution flow, step by step
+
+1. **`None` guard.** Same pass-through contract as `get_randomizer` — no exception for
+   `None`.
+
+
+2. **Resolution phase.** Delegates to `get_randomizer(value_type)`. Since
+   `get_randomizer` already reads the active registry via `get_current_registry()`,
+   `randomize()` automatically inherits the same local-override awareness without doing
+   anything extra itself.
+
+
+3. **Metadata parameter injection.** This is the mechanism that lets type-aware
+   randomizers (like `randomize_dict`, `randomize_list`, `randomize_union`) know *which*
+   parameterized type hint they were actually resolved for, even though `get_randomizer`
+   only returned a plain callable.
+   * Standalone randomizers (`randomize_bool`, `randomize_int`, ...) don't need this —
+     they only take configuration kwargs like `min_value`.
+   * Type-aware randomizers are marked with the `@value_type_name("param_name")`
+     decorator, which stores the target parameter name as `_value_type_name` metadata on
+     the function.
+   * `kwargs.setdefault(param_name, value_type)` injects the original type hint under
+     that parameter name — but only if the caller didn't already pass it explicitly.
+     This means `randomize(dict[str, int])` works out of the box, while `randomize(dict,
+     dict_type=dict[str, int])` still lets an explicit override win.
+
+
+4. **Execution, wrapped for safety.** The resolved randomizer is called with the
+   (possibly injected) `kwargs`, inside a `try`/`except`.
+
+
+5. **Failure wrapping.** Any exception raised during execution is caught and re-raised
+   as `RandomizerExecutionFailedError`, carrying the original `value_type`, the
+   `randomizer` that failed, the `kwargs` it was called with, and the
+   `original_exception` — giving full diagnostic context instead of a bare traceback
+   from deep inside a generator.
+
+[▲ Back to top](#-table-of-contents)
 
 ---
 
 ## 3. `bulk_randomizer`
 
-### Popis a účel
+Generates (or resolves) values for multiple type specifications in a single call.
+Accepts either positional arguments (returns a `tuple`) or a single dictionary (returns
+a `dict`, preserving the original keys).
 
-Funkce `bulk_randomizer` umožňuje hromadné vytváření hodnot pro více typových specifikací v jediném volání. Podporuje jak poziciované argumenty (vrací `tuple`), tak i předání jediného slovníku (vrací `dict` se zachovanými klíči).
+**Parameters:**
+* `*items` (*Any*): One or more target specifications. Each item is either a standalone
+  type hint, or a 2-tuple of `(value_type, kwargs_mapping)`. If a single `dict` is
+  passed instead, its values are interpreted the same way (type hint or 2-tuple) and the
+  result is returned keyed by the original dict's keys.
+* `get_randomizers` (*bool*, optional): If `True`, returns the resolved generator
+  callables instead of executing value generation. Defaults to `False`.
 
-### Parametry a návratová hodnota
+**Returns:**
+* `Any`: A `tuple` of generated values/randomizers for positional input, or a `dict`
+  mirroring the input keys for dictionary input.
 
-* **`*items`** (*Any*): Jedna nebo více specifikací. Položkou může být buď samostatný `value_type`, nebo dvojice `(value_type, kwargs_mapping)`. Pokud je předán jediný slovník, položky se zpracují jako klíč-hodnota.
-* **`get_randomizers`** (*bool*, optional): Pokud je nastaveno na `True`, funkce neprovádí generování hodnot, ale vrací samotné nalezené callable generátory. Výchozí je `False`.
-* **Návratová hodnota** (*tuple | dict*): N-tice vygenerovaných hodnot/generátorů, nebo slovník se stejnými klíči jako na vstupu.
-
-### Příklady použití (Sekvence i Slovník)
-
-#### 1. Poziciované argumenty (vrací tuple)
-
+**Example usage:**
 ```python
 from simplibs.randomize import bulk_randomizer
 
-# Kombinace typů a typů s vlastními kwargs (pomocí tuple)
+# Positional variant -> tuple
 age, name, price = bulk_randomizer(
     int,
     (str, {"min_length": 10, "max_length": 20}),
-    (float, {"min_value": 1.0, "max_value": 100.0})
+    (float, {"min_value": 1.0, "max_value": 100.0}),
 )
 
-```
-
-#### 2. Slovníkový vstup (vrací dict)
-
-```python
-from simplibs.randomize import bulk_randomizer
-
+# Dictionary variant -> dict, same keys
 payload = bulk_randomizer({
     "user_id": int,
     "username": (str, {"min_length": 5}),
@@ -199,16 +293,11 @@ payload = bulk_randomizer({
 })
 # -> {"user_id": 482, "username": "aX9qL", "is_active": True}
 
+# Retrieve callables instead of values
+generators = bulk_randomizer(int, str, get_randomizers=True)
 ```
 
----
-
-### Pohled pod pokličku: Vnitřní rozklad a zpracování Kwargs
-
-> **Poznámka ke Kwargs:** Při předávání argumentů ve dvojici `(value_type, kwargs_mapping)` lze jako druhý prvek použít standardní Python `dict` (jehož klíče musí být řetězce `str` odpovídající parametrům generátoru) nebo doplňkovou třídu `Kwargs` z modulu `simplibs.randomize.tools`. Pro běžné použití je plně dostačující standardní slovník.
-
-Níže je kompletní vnitřní kód funkce `bulk_randomizer` a jejích pomocných rutin `process_item` a `extract_type_and_kwargs`:
-
+**Under the hood:**
 ```python
 def bulk_randomizer(
     *items: Any,
@@ -226,15 +315,61 @@ def bulk_randomizer(
         process_item(item, get_randomizers=get_randomizers)
         for item in items
     )
+```
 
+### How it dispatches
 
+1. **Dictionary detection.** If exactly one argument was passed *and* it's a `dict`,
+   `bulk_randomizer` switches into "mapping mode": every value in that dict is treated
+   as its own item specification, and the result dict mirrors the same keys.
+2. **Positional fallback.** Otherwise, every positional argument is treated as its own
+   item specification, and the results come back as a `tuple` in the same order.
+3. Both branches delegate the actual per-item work to [`process_item`](#process_item) —
+   `bulk_randomizer` itself contains no resolution or generation logic at all, only the
+   shape-detection and iteration.
+
+[▲ Back to top](#-table-of-contents)
+
+---
+
+### `process_item`
+
+*(Internal helper, `simplibs.randomize.tools._bulk_helpers.process_item`)*
+
+The per-item dispatcher used internally by `bulk_randomizer` for every entry it
+processes — whether that entry came from a positional argument or a dictionary value.
+
+**Parameters:**
+* `item` (*Any*): A single item specification — either a standalone type hint, or a
+  `(value_type, kwargs)` 2-tuple.
+* `get_randomizers` (*bool*, keyword-only): If `True`, resolves and returns the
+  randomizer callable instead of generating a value. Defaults to `False`.
+
+**Returns:**
+* `Any`: The resolved randomizer callable (if `get_randomizers=True`), or the generated
+  random value.
+
+**Example usage:**
+```python
+# Not called directly in normal usage — this is what bulk_randomizer
+# runs internally for each item you pass it.
+from simplibs.randomize.tools._bulk_helpers import process_item
+
+value = process_item((int, {"min_value": 1, "max_value": 10}))
+```
+
+**Under the hood:**
+```python
 def process_item(
     item: Any,
     *,
     get_randomizers: bool = False,
 ) -> Any:
+    from ...get_randomizer import get_randomizer
+    from ...randomize import randomize
+
     # 1. Normalize item into value_type and keyword arguments mapping
-    value_type, kwargs = extract_type_and_kwargs(item)
+    value_type, kwargs = _extract_type_and_kwargs(item)
 
     # 2. Return either resolved randomizer callable or execute randomized generation
     return (
@@ -242,12 +377,55 @@ def process_item(
         if get_randomizers
         else randomize(value_type, **kwargs)
     )
+```
 
+Two things worth noting:
+* It first normalizes the raw `item` via
+  [`extract_type_and_kwargs`](#extract_type_and_kwargs), so both branches below always
+  work with a clean `(value_type, kwargs)` pair regardless of which input shape was
+  originally passed.
+* In `get_randomizers=True` mode, `kwargs` is deliberately discarded — since no call is
+  made, there's nothing to pass keyword arguments *to*. Only `randomize()` mode actually
+  consumes `kwargs`.
 
-def extract_type_and_kwargs(
+[▲ Back to top](#-table-of-contents)
+
+---
+
+### `extract_type_and_kwargs`
+
+*(Internal helper, `simplibs.randomize.tools._bulk_helpers._extract_type_and_kwargs`)*
+
+Normalizes any single bulk-input item into a consistent `(value_type, kwargs_mapping)`
+pair, so the rest of the pipeline never has to branch on input shape again.
+
+**Parameters:**
+* `item` (*Any*): A standalone type hint, or a 2-element `(value_type, kwargs_mapping)`
+  tuple.
+
+**Returns:**
+* `tuple[Any, Mapping[str, Any]]`: The normalized `(value_type, kwargs)` pair. `kwargs`
+  is an empty `dict` if none was supplied.
+
+**Raises:**
+* `BulkRandomizerInvalidKwargsError`: If a kwargs mapping is provided but contains
+  non-string keys.
+
+**Example usage:**
+```python
+extract_type_and_kwargs(int)
+# -> (int, {})
+
+extract_type_and_kwargs((int, {"min_value": 1, "max_value": 10}))
+# -> (int, {"min_value": 1, "max_value": 10})
+```
+
+**Under the hood:**
+```python
+def _extract_type_and_kwargs(
     item: Any,
 ) -> tuple[Any, Mapping[str, Any]]:
-    # 1. Detect kwargs tuple format: 2-element tuple where 2nd element is a Mapping
+    # 1. Detect kwargs tuple format: 2-element tuple where 2nd element is a Mapping (dict, Kwargs wrapper, etc.)
     if (
         isinstance(item, tuple)
         and len(item) == 2
@@ -263,7 +441,22 @@ def extract_type_and_kwargs(
 
     # 2. Return original item as value_type with an empty kwargs dictionary
     return item, {}
-
 ```
 
-[▲ Zpět na obsah](https://www.google.com/search?q=%23-obsah-table-of-contents)
+**Supported input shapes:**
+
+| Input                                      | Result                                     |
+|--------------------------------------------|--------------------------------------------|
+| `int`                                      | `(int, {})`                                |
+| `list[str]`                                | `(list[str], {})`                          |
+| `(int, {"min_value": 1, "max_value": 10})` | `(int, {"min_value": 1, "max_value": 10})` |
+
+> **Why `collections.abc.Mapping` instead of a strict `dict`?** Checking against
+  `Mapping` rather than `dict` allows any mapping-like object to serve as the kwargs
+  container. A plain `dict` is fully sufficient for everyday use; the broader `Mapping` 
+  check simply avoids ambiguity in more advanced cases where a raw dict could otherwise 
+  be mistaken for the target type itself.
+
+[▲ Back to top](#-table-of-contents)
+
+---

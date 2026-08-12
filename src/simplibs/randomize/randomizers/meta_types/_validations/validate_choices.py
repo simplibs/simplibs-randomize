@@ -36,8 +36,6 @@ def validate_choices(
                 "You can register them globally as: USER_RANDOMIZERS.add(MyLocalType, my_randomizer).",
                 "Alternatively, if you are using a local registry, use its instance methods",
                 "instead of global registry functions, which will automatically include your defined items.",
-                "You can also suppress validation if you are certain about the values.",
-                "Example: randomize_any(MyLocalType, validate=False)",
             ),
             context="Validation of candidate types in randomize_any().",
             exception=TypeError,
