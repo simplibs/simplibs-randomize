@@ -1032,3 +1032,5 @@ def bulk_randomizer(self, *items: Any, get_randomizers: bool = False) -> Any:
 [▲ Back to top](#-table-of-contents)
 
 ---
+
+[⬅️ Back to main README](../../README.md)
