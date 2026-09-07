@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "simplibs-randomize"
-version = "0.1.0"
+version = "0.1.1"
 description = "A powerful type-driven data generation framework for creating randomized values based on Python types, structures, and custom registries."
 readme = "README.md"
 license = "MIT"

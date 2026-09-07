@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [0.1.1] - 2026-09-07
+
+### 🐛 Fixed
+
+* **Root Exception `skip_locations` Field**:  
+  Renamed `_skip_locations` to `skip_locations` in `RandomizeError` to align with the constructor contract of `simplibs-exception`. This ensures internal library stack frames are correctly filtered out from tracebacks, pointing diagnostics directly to user code.
+
+### 📋 Improved
+
+* **Core Dependency Update**:  
+  Upgraded `simplibs-exception` to `1.0.2` to resolve type checker warnings (`PyTypeChecker`) when using context-managed test helpers.
+
+---
+
 ## [0.1.0] - 2026-08-12
 
 ### ✨ Added

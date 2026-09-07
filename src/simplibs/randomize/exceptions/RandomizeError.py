@@ -6,7 +6,7 @@ class RandomizeError(SimpleException):
     # Skip internal library frames when generating error location metadata.
     # This ensures that error messages point to user code rather than internal
     # implementation details, unless no user-level frames remain.
-    _skip_locations = ("simplibs/random",)
+    skip_locations = ("simplibs/random",)
 
 
 _DESIGN_NOTES = """
