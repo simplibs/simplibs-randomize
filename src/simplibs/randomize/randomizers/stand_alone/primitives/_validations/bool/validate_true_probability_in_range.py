@@ -11,7 +11,7 @@ def validate_true_probability_in_range(
         return
 
     raise RandomizeError(
-        error_name="PARAMETER OUT OF BOUNDS",
+        error_name="RANDOMIZE_PARAM_BOUNDS_ERROR",
         label="true_probability",
         value=true_probability,
         problem=f"Probability value {true_probability} is outside the allowed range [0.0, 1.0].",

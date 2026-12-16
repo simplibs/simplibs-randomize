@@ -7,9 +7,7 @@ def dummy_generator_with_prefix(type_hint=None, prefix="default"):
     return f"{prefix}_value"
 
 
-def test_process_item_get_randomizers_mode():
-    """Verifies process_item returns the raw randomizer callable when get_randomizers=True."""
-
+def test_process_item_get_randomizers_mode() -> None:
     class CustomType:
         pass
 
@@ -29,9 +27,7 @@ def test_process_item_get_randomizers_mode():
             del RANDOMIZERS._user_randomizers[CustomType]
 
 
-def test_process_item_generation_mode_standalone():
-    """Verifies process_item executes randomization using standalone type hint when get_randomizers=False."""
-
+def test_process_item_generation_mode_standalone() -> None:
     class CustomType:
         pass
 
@@ -46,9 +42,7 @@ def test_process_item_generation_mode_standalone():
             del RANDOMIZERS._user_randomizers[CustomType]
 
 
-def test_process_item_generation_mode_with_kwargs_tuple():
-    """Verifies process_item executes randomization using a (type, kwargs) 2-tuple when get_randomizers=False."""
-
+def test_process_item_generation_mode_with_kwargs_tuple() -> None:
     class CustomType:
         pass
 

@@ -11,7 +11,7 @@ def validate_name_length_is_positive(
         return
 
     raise RandomizeError(
-        error_name="PARAMETER OUT OF BOUNDS",
+        error_name="RANDOMIZE_PARAM_BOUNDS_ERROR",
         label="name_length",
         value=name_length,
         problem=f"The name_length value {name_length} must be greater than 0.",

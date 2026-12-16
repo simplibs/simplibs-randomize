@@ -11,7 +11,7 @@ def validate_key_is_none(
     if key is None:
 
         raise RandomizeError(
-            error_name="INVALID REGISTRATION KEY",
+            error_name="RANDOMIZE_REGISTRY_INVALID_KEY_ERROR",
             label="key",
             value=key,
             problem="The registration key cannot be None.",

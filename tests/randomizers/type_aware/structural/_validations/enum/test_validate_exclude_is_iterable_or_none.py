@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import (
@@ -27,9 +28,7 @@ from simplibs.randomize.exceptions import RandomizeError
         "abc",
     ],
 )
-def test_valid_values(subtests, exclude) -> None:
-    """Test happy path when exclude is None or an iterable."""
-
+def test_valid_values(subtests: Any, exclude: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_exclude_is_iterable_or_none,
@@ -51,9 +50,7 @@ def test_valid_values(subtests, exclude) -> None:
         object(),
     ],
 )
-def test_invalid_values(subtests, exclude) -> None:
-    """Test that non-iterable and non-None exclude raises RandomizeError."""
-
+def test_invalid_values(subtests: Any, exclude: Any) -> None:
     assert_exception_function(
         subtests,
         validate_exclude_is_iterable_or_none,
@@ -61,7 +58,7 @@ def test_invalid_values(subtests, exclude) -> None:
         invalid_params=(exclude,),
         exception_type=RandomizeError,
 
-        error_name="INVALID PARAMETER TYPE",
+        error_name="RANDOMIZE_PARAM_TYPE_ERROR",
         label="exclude",
         value=exclude,
         problem="The exclude parameter is not None and not an iterable.",

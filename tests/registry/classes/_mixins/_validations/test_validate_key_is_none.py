@@ -24,9 +24,7 @@ from simplibs.randomize.exceptions import RandomizeError
         type("CustomType", (), {}),
     ],
 )
-def test_valid_key(subtests, valid_key) -> None:
-    """Test happy path for valid non-None registration keys."""
-
+def test_valid_key(subtests: Any, valid_key: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_key_is_none,
@@ -39,9 +37,7 @@ def test_valid_key(subtests, valid_key) -> None:
 # 2) Test for negative path (None key raises RandomizeError)
 # ---------------------------------------------------------
 
-def test_invalid_none_key(subtests) -> None:
-    """Test that passing None as a registration key raises RandomizeError."""
-
+def test_invalid_none_key(subtests: Any) -> None:
     assert_exception_function(
         subtests,
         validate_key_is_none,
@@ -49,7 +45,7 @@ def test_invalid_none_key(subtests) -> None:
         invalid_params=(None,),
         exception_type=RandomizeError,
 
-        error_name="INVALID REGISTRATION KEY",
+        error_name="RANDOMIZE_REGISTRY_INVALID_KEY_ERROR",
         label="key",
         value=None,
         problem="The registration key cannot be None.",

@@ -12,7 +12,7 @@ def validate_set_type_args_len(
         return
 
     raise RandomizeError(
-        error_name="INVALID TYPE ARGUMENTS",
+        error_name="RANDOMIZE_TYPE_ARGS_ERROR",
         label="set_type",
         value=set_type,
         problem="The set_type does not define exactly one type argument.",

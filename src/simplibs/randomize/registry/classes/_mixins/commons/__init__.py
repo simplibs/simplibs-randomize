@@ -1,6 +1,6 @@
 # Inners
 from .ContextualApi import ContextualApi
-from .PublickHelpers import PublickHelpers
+from .PublicHelpers import PublicHelpers
 
 
 _DESIGN_NOTES = """
@@ -14,5 +14,5 @@ Provides shared core mixins used by both global and local registry implementatio
 | Component        | Type  | Description                                                                                     |
 | :--------------- | :---- | :---------------------------------------------------------------------------------------------- |
 | `ContextualApi`  | Mixin | Provides context manager execution wrappers (`__enter__`, `__exit__`) and randomized actions.   |
-| `PublickHelpers` | Mixin | Implements high-level public interface actions (`add`, `add_many`, `remove`, `remove_many`, `reset`).|
+| `PublicHelpers` | Mixin | Implements high-level public interface actions (`add`, `add_many`, `remove`, `remove_many`, `reset`).|
 """

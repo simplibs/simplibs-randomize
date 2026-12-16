@@ -12,7 +12,7 @@ def validate_set_type_origin(
         return
 
     raise RandomizeError(
-        error_name="INVALID TARGET TYPE",
+        error_name="RANDOMIZE_TYPE_ORIGIN_ERROR",
         label="set_type",
         value=set_type,
         problem="The set_type origin is not 'set'.",

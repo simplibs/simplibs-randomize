@@ -25,9 +25,7 @@ from simplibs.randomize.exceptions import RandomizeError
         set[int],
     ],
 )
-def test_valid_values(subtests, set_type) -> None:
-    """Test happy path when set_type has exactly one type argument."""
-
+def test_valid_values(subtests: Any, set_type: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_set_type_args_len,
@@ -49,9 +47,7 @@ def test_valid_values(subtests, set_type) -> None:
         Dict[str, int],
     ],
 )
-def test_invalid_values(subtests, set_type) -> None:
-    """Test that set_type without one argument raises RandomizeError."""
-
+def test_invalid_values(subtests: Any, set_type: Any) -> None:
     assert_exception_function(
         subtests,
         validate_set_type_args_len,
@@ -59,7 +55,7 @@ def test_invalid_values(subtests, set_type) -> None:
         invalid_params=(set_type,),
         exception_type=RandomizeError,
 
-        error_name="INVALID TYPE ARGUMENTS",
+        error_name="RANDOMIZE_TYPE_ARGS_ERROR",
         label="set_type",
         value=set_type,
         problem="The set_type does not define exactly one type argument.",

@@ -1,6 +1,8 @@
-from typing import Any, Callable
+from typing import Any, Callable, NoReturn
 # Outers
 from ...exceptions import RandomizeError
+# Inners
+from ._get_randomizer_signature import _get_randomizer_signature
 
 
 def raise_randomizer_execution_failed(
@@ -8,7 +10,7 @@ def raise_randomizer_execution_failed(
     randomizer: Callable[..., Any],
     kwargs: dict[str, Any],
     original_exception: Exception,
-) -> None:
+) -> NoReturn:
     """Raises an exception indicating that an error occurred during randomizer execution.
 
     If the passed exception is already of type RandomizeError, it is re-raised directly
@@ -23,7 +25,7 @@ def raise_randomizer_execution_failed(
     type_name = getattr(value_type, "__name__", str(value_type))
 
     raise RandomizeError(
-        error_name="RANDOMIZER_EXECUTION_FAILED",
+        error_name="RANDOMIZE_RESOLVE_EXECUTION_FAILED_ERROR",
         exception=original_exception,
         label="value_type",
         value=value_type,
@@ -36,10 +38,11 @@ def raise_randomizer_execution_failed(
             f"Target type: {type_name}",
             f"Executed randomizer: {rand_name}()",
             f"Passed kwargs: {kwargs}",
+            f"Accepted signature: {_get_randomizer_signature(randomizer)}",
         ),
         how_to_fix=(
-            f"Check the internal logic inside '{rand_name}()'.",
             "Verify that passed keyword arguments match the function signature.",
+            f"Check the internal logic inside '{rand_name}()'.",
             "Inspect the underlying intercepted exception below for details.",
         ),
     )
@@ -57,5 +60,6 @@ _DESIGN_NOTES = """
 
 1. **Pass-through Check:** Inspects whether the caught `original_exception` is already an instance of `RandomizeError`. If so, it re-raises it immediately to preserve original domain error details.
 2. **Name Resolution:** Safely extracts string representations for both the target `value_type` and the `randomizer` callable for rich diagnostic logging.
-3. **Structured Wrapping:** Instantiates and raises a comprehensive `RandomizeError` containing metadata, current parameters (`kwargs`), and actionable troubleshooting steps.
+3. **Structured Wrapping:** Instantiates and raises a comprehensive `RandomizeError` containing metadata, current parameters (`kwargs`), the accepted signature of the randomizer, and actionable troubleshooting steps.
+   The first hint is the check of the keyword arguments, because a call with a wrong argument is the most common cause of this error; only then the internal logic of the randomizer is mentioned.
 """

@@ -25,9 +25,7 @@ from simplibs.randomize.exceptions import RandomizeError
         Literal[True, False, None],
     ],
 )
-def test_valid_values(subtests, literal_type) -> None:
-    """Test happy path when literal_type defines at least one value."""
-
+def test_valid_values(subtests: Any, literal_type: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_literal_type_has_values,
@@ -46,9 +44,7 @@ def test_valid_values(subtests, literal_type) -> None:
         Literal,
     ],
 )
-def test_invalid_values(subtests, literal_type) -> None:
-    """Test that empty literal_type raises RandomizeError."""
-
+def test_invalid_values(subtests: Any, literal_type: Any) -> None:
     assert_exception_function(
         subtests,
         validate_literal_type_has_values,
@@ -56,7 +52,7 @@ def test_invalid_values(subtests, literal_type) -> None:
         invalid_params=(literal_type,),
         exception_type=RandomizeError,
 
-        error_name="EMPTY LITERAL",
+        error_name="RANDOMIZE_LITERAL_EMPTY_ERROR",
         label="literal_type",
         value=literal_type,
         problem="The literal_type does not define any values.",

@@ -25,9 +25,7 @@ from simplibs.randomize.exceptions import RandomizeError
         (datetime(2020, 1, 1, 0, 0, 0), "datetime"),
     ],
 )
-def test_valid_values(subtests, start, type_name) -> None:
-    """Test happy path when start is a valid date/datetime instance."""
-
+def test_valid_values(subtests: Any, start: Any, type_name: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_start_is_date,
@@ -49,9 +47,7 @@ def test_valid_values(subtests, start, type_name) -> None:
         (0, "datetime"),
     ],
 )
-def test_invalid_values(subtests, start, type_name) -> None:
-    """Test that invalid start type raises RandomizeError."""
-
+def test_invalid_values(subtests: Any, start: Any, type_name: Any) -> None:
     func_name = f"randomize_{type_name}"
 
     assert_exception_function(
@@ -61,7 +57,7 @@ def test_invalid_values(subtests, start, type_name) -> None:
         invalid_params=(start, type_name),
         exception_type=RandomizeError,
 
-        error_name="INVALID PARAMETER TYPE",
+        error_name="RANDOMIZE_PARAM_TYPE_ERROR",
         label="start",
         value=start,
         problem=f"Expected a {type_name} instance, but received {type(start).__name__}.",

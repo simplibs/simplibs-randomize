@@ -14,7 +14,7 @@ def validate_start_le_end(
         return
 
     raise RandomizeError(
-        error_name="INVALID RANGE",
+        error_name="RANDOMIZE_PARAM_RANGE_ERROR",
         label="start vs end",
         value=(start, end),
         problem=f"start {type_name} ({start}) is after end {type_name} ({end}).",

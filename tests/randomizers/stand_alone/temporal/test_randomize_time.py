@@ -4,8 +4,7 @@ from simplibs.randomize.randomizers.stand_alone.temporal.randomize_time import r
 from simplibs.randomize.exceptions.RandomizeError import RandomizeError
 
 
-def test_randomize_time_default():
-    """Verifies default behavior returns a valid time object with hours within 0-23."""
+def test_randomize_time_default() -> None:
     result = randomize_time()
     assert isinstance(result, time)
     assert 0 <= result.hour <= 23
@@ -13,30 +12,26 @@ def test_randomize_time_default():
     assert 0 <= result.second <= 59
 
 
-def test_randomize_time_custom_hour_bounds():
-    """Verifies successful generation within a constrained hour window."""
+def test_randomize_time_custom_hour_bounds() -> None:
     result = randomize_time(min_hour=8, max_hour=17)
     assert isinstance(result, time)
     assert 8 <= result.hour <= 17
 
 
-def test_randomize_time_single_hour():
-    """Verifies generation when min_hour equals max_hour."""
+def test_randomize_time_single_hour() -> None:
     result = randomize_time(min_hour=12, max_hour=12)
     assert isinstance(result, time)
     assert result.hour == 12
 
 
-def test_randomize_time_invalid_types_raises_error():
-    """Verifies that non-integer hour types raise unified RandomizeError."""
+def test_randomize_time_invalid_types_raises_error() -> None:
     with pytest.raises(RandomizeError) as exc_info:
         randomize_time(min_hour=8.5)  # type: ignore
 
     assert isinstance(exc_info.value, RandomizeError)
 
 
-def test_randomize_time_out_of_range_raises_error():
-    """Verifies that hours outside the 0-23 range raise unified RandomizeError."""
+def test_randomize_time_out_of_range_raises_error() -> None:
     with pytest.raises(RandomizeError) as exc_info:
         randomize_time(min_hour=-1)
 
@@ -48,8 +43,7 @@ def test_randomize_time_out_of_range_raises_error():
     assert isinstance(exc_info.value, RandomizeError)
 
 
-def test_randomize_time_invalid_constraints_raises_error():
-    """Verifies that min_hour greater than max_hour raises unified RandomizeError."""
+def test_randomize_time_invalid_constraints_raises_error() -> None:
     with pytest.raises(RandomizeError) as exc_info:
         randomize_time(min_hour=15, max_hour=10)
 

@@ -35,9 +35,7 @@ from simplibs.randomize.exceptions import RandomizeError
         ),
     ],
 )
-def test_raise_not_all_keys_are_str(subtests, item, expected_invalid_keys_str) -> None:
-    """Test that bulk specifications with non-string kwargs keys raise RandomizeError with accurate diagnostics."""
-
+def test_raise_not_all_keys_are_str(subtests: Any, item: Any, expected_invalid_keys_str: Any) -> None:
     assert_exception_function(
         subtests,
         raise_not_all_keys_are_str,
@@ -45,7 +43,7 @@ def test_raise_not_all_keys_are_str(subtests, item, expected_invalid_keys_str) -
         invalid_params=(item,),
         exception_type=RandomizeError,
 
-        error_name="INVALID KWARGS KEY TYPE IN BULK SPECIFICATION",
+        error_name="RANDOMIZE_BULK_KWARGS_KEY_ERROR",
         label="item",
         value=item,
         problem=(

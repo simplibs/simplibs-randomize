@@ -12,7 +12,7 @@ def validate_dict_type_origin(
         return
 
     raise RandomizeError(
-        error_name="INVALID TARGET TYPE",
+        error_name="RANDOMIZE_TYPE_ORIGIN_ERROR",
         label="dict_type",
         value=dict_type,
         problem="The dict_type origin is not 'dict'.",

@@ -26,9 +26,7 @@ from simplibs.randomize.exceptions import RandomizeError
         ".tar.gz",
     ],
 )
-def test_valid_value(subtests, valid_value) -> None:
-    """Test happy path for valid string extension values."""
-
+def test_valid_value(subtests: Any, valid_value: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_extension_is_str,
@@ -50,9 +48,7 @@ def test_valid_value(subtests, valid_value) -> None:
         [".txt"],  # list
     ],
 )
-def test_invalid_value(subtests, invalid_value) -> None:
-    """Test that non-string extension values raise RandomizeError."""
-
+def test_invalid_value(subtests: Any, invalid_value: Any) -> None:
     assert_exception_function(
         subtests,
         validate_extension_is_str,
@@ -60,7 +56,7 @@ def test_invalid_value(subtests, invalid_value) -> None:
         invalid_params=(invalid_value,),
         exception_type=RandomizeError,
 
-        error_name="INVALID PARAMETER TYPE",
+        error_name="RANDOMIZE_PARAM_TYPE_ERROR",
         label="extension",
         value=invalid_value,
         problem=f"Expected str, but received {type(invalid_value).__name__}.",

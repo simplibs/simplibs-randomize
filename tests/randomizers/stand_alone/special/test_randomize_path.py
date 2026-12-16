@@ -1,58 +1,74 @@
-import pytest
+import tempfile
 from pathlib import Path
-from simplibs.randomize.randomizers.stand_alone.special.randomize_path import randomize_path
-from simplibs.randomize.exceptions.RandomizeError import RandomizeError
+from typing import Any
+
+import pytest
+from simplibs.randomize.exceptions import RandomizeError
+from simplibs.randomize.randomizers.stand_alone.special import randomize_path
 
 
-def test_randomize_path_default():
-    """Verifies default behavior returns a Path object with default directory, extension, and length."""
+def test_the_defaults_give_a_path_in_the_temporary_directory() -> None:
     result = randomize_path()
+
     assert isinstance(result, Path)
-    assert result.parent == Path("/tmp")
+    assert result.parent == Path(tempfile.gettempdir())
     assert result.suffix == ".txt"
     assert len(result.stem) == 10
 
 
-def test_randomize_path_custom_inputs():
-    """Verifies successful path generation with a custom Path/str directory, extension, and name length."""
-    custom_dir = Path("/var/log")
-    result = randomize_path(directory=custom_dir, extension=".tar.gz", name_length=6)
+def test_no_directory_means_the_temporary_directory_of_the_system_at_the_moment_of_the_call(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
 
-    assert isinstance(result, Path)
-    assert result.parent == custom_dir
-    assert result.suffix == ".gz"  # path.suffix gets the final extension part, or check name suffix
+    assert randomize_path().parent == tmp_path
+
+
+@pytest.mark.parametrize("directory", ["/var/log", Path("/var/log")], ids=["str", "path"])
+def test_a_string_and_a_path_directory_give_the_same_parent(directory: Any) -> None:
+    assert randomize_path(directory=directory).parent == Path("/var/log")
+
+
+def test_the_name_has_the_requested_length_and_only_lowercase_letters() -> None:
+    result = randomize_path(name_length=6, extension=".csv")
+
+    assert len(result.stem) == 6
+    assert result.stem.isalpha() and result.stem.islower() and result.stem.isascii()
+    assert result.suffix == ".csv"
+
+
+def test_a_double_extension_is_kept_whole() -> None:
+    result = randomize_path(extension=".tar.gz", name_length=4)
+
     assert result.name.endswith(".tar.gz")
-    assert len(result.name[: -len(".tar.gz")]) == 6
+    assert len(result.name) == len(".tar.gz") + 4
 
 
-def test_randomize_path_invalid_types_raises_error():
-    """Verifies that invalid types for directory, extension, or name_length raise unified RandomizeError."""
-    with pytest.raises(RandomizeError) as exc_info:
-        randomize_path(directory=123)  # type: ignore
-
-    assert isinstance(exc_info.value, RandomizeError)
-
-    with pytest.raises(RandomizeError) as exc_info:
-        randomize_path(extension=123)  # type: ignore
-
-    assert isinstance(exc_info.value, RandomizeError)
-
-    with pytest.raises(RandomizeError) as exc_info:
-        randomize_path(name_length="10")  # type: ignore
-
-    assert isinstance(exc_info.value, RandomizeError)
+def test_two_calls_give_different_names() -> None:
+    assert len({randomize_path().name for _ in range(20)}) > 1
 
 
-def test_randomize_path_invalid_constraints_raises_error():
-    """Verifies that extensions lacking a leading dot or non-positive name lengths raise unified RandomizeError."""
-    # extension missing leading dot
-    with pytest.raises(RandomizeError) as exc_info:
-        randomize_path(extension="txt")
+def test_nothing_is_created_on_the_disk(tmp_path: Path) -> None:
+    result = randomize_path(directory=tmp_path)
 
-    assert isinstance(exc_info.value, RandomizeError)
+    assert not result.exists()
+    assert list(tmp_path.iterdir()) == []
 
-    # non-positive name length (must be > 0)
-    with pytest.raises(RandomizeError) as exc_info:
-        randomize_path(name_length=0)
 
-    assert isinstance(exc_info.value, RandomizeError)
+REFUSED = [
+    ({"directory": 123}, "RANDOMIZE_PARAM_TYPE_ERROR"),
+    ({"extension": 123}, "RANDOMIZE_PARAM_TYPE_ERROR"),
+    ({"name_length": "10"}, "RANDOMIZE_PARAM_TYPE_ERROR"),
+    ({"name_length": True}, "RANDOMIZE_PARAM_TYPE_ERROR"),
+    ({"extension": "txt"}, "RANDOMIZE_PATH_EXTENSION_ERROR"),
+    ({"extension": ""}, "RANDOMIZE_PATH_EXTENSION_ERROR"),
+    ({"name_length": 0}, "RANDOMIZE_PARAM_BOUNDS_ERROR"),
+    ({"name_length": -3}, "RANDOMIZE_PARAM_BOUNDS_ERROR"),
+]
+REFUSED_IDS = ["directory-int", "extension-int", "name-length-str", "name-length-bool", "extension-no-dot", "extension-empty", "name-length-zero", "name-length-negative"]
+
+
+@pytest.mark.parametrize(("kwargs", "error_name"), REFUSED, ids=REFUSED_IDS)
+def test_a_bad_argument_is_refused_with_the_right_error_name(kwargs: dict[str, Any], error_name: str) -> None:
+    with pytest.raises(RandomizeError) as caught:
+        randomize_path(**kwargs)
+
+    assert caught.value.error_name == error_name

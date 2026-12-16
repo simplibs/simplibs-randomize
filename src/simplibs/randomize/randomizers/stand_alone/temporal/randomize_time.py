@@ -18,17 +18,14 @@ def randomize_time(
     """
     Generates a random time of day (independent of date).
 
-    Parameters:
-        min_hour (int, optional):
-            Minimum allowable hour (0 to 23).
+    Args:
+        min_hour: Minimum allowable hour (0 to 23).
             Defaults to 0.
-        max_hour (int, optional):
-            Maximum allowable hour (0 to 23).
+        max_hour: Maximum allowable hour (0 to 23).
             Defaults to 23.
 
     Returns:
-        time:
-            Random time object with hours, minutes, and seconds.
+        Random time object with hours, minutes, and seconds.
     """
 
     # 1. Validations

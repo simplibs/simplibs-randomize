@@ -24,9 +24,7 @@ from simplibs.randomize.registry.RANDOMIZERS import RANDOMIZERS
         type("PureLocalType", (), {}),
     ],
 )
-def test_valid_key(subtests, valid_key) -> None:
-    """Test happy path for keys that do not belong to the global registry overrides."""
-
+def test_valid_key(subtests: Any, valid_key: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_key_is_from_globals,
@@ -39,9 +37,7 @@ def test_valid_key(subtests, valid_key) -> None:
 # 2) Test for negative path (Keys belonging to globals raise RandomizeError)
 # ---------------------------------------------------------
 
-def test_invalid_global_key(subtests) -> None:
-    """Test that trying to delete a key belonging to global overrides from a local registry raises RandomizeError."""
-
+def test_invalid_global_key(subtests: Any) -> None:
     # Temporarily add a key to global users keys to simulate a global override
     test_global_key = type("TempGlobalType", (), {})
     RANDOMIZERS.add(test_global_key, lambda: 1)
@@ -54,7 +50,7 @@ def test_invalid_global_key(subtests) -> None:
             invalid_params=(test_global_key,),
             exception_type=RandomizeError,
 
-            error_name="CANNOT DELETE GLOBAL RANDOMIZER LOCALLY",
+            error_name="RANDOMIZE_REGISTRY_DELETE_GLOBAL_ERROR",
             label="key",
             value=test_global_key,
             problem=f"The key '{test_global_key}' belongs to the global registry overrides and cannot be deleted from a local registry.",

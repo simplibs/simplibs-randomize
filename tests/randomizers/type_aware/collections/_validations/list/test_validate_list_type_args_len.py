@@ -25,9 +25,7 @@ from simplibs.randomize.exceptions import RandomizeError
         list[int],
     ],
 )
-def test_valid_values(subtests, list_type) -> None:
-    """Test happy path when list_type has exactly one type argument."""
-
+def test_valid_values(subtests: Any, list_type: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_list_type_args_len,
@@ -49,9 +47,7 @@ def test_valid_values(subtests, list_type) -> None:
         Dict[str, int],
     ],
 )
-def test_invalid_values(subtests, list_type) -> None:
-    """Test that list_type without one argument raises RandomizeError."""
-
+def test_invalid_values(subtests: Any, list_type: Any) -> None:
     assert_exception_function(
         subtests,
         validate_list_type_args_len,
@@ -59,7 +55,7 @@ def test_invalid_values(subtests, list_type) -> None:
         invalid_params=(list_type,),
         exception_type=RandomizeError,
 
-        error_name="INVALID TYPE ARGUMENTS",
+        error_name="RANDOMIZE_TYPE_ARGS_ERROR",
         label="list_type",
         value=list_type,
         problem="The list_type does not define exactly one type argument.",

@@ -26,9 +26,7 @@ from simplibs.randomize.exceptions import RandomizeError
         Literal,
     ],
 )
-def test_valid_values(subtests, literal_type) -> None:
-    """Test happy path when literal_type is a Literal type."""
-
+def test_valid_values(subtests: Any, literal_type: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_literal_type_is_literal,
@@ -51,9 +49,7 @@ def test_valid_values(subtests, literal_type) -> None:
         123,
     ],
 )
-def test_invalid_values(subtests, literal_type) -> None:
-    """Test that non-Literal types raise RandomizeError."""
-
+def test_invalid_values(subtests: Any, literal_type: Any) -> None:
     assert_exception_function(
         subtests,
         validate_literal_type_is_literal,
@@ -61,7 +57,7 @@ def test_invalid_values(subtests, literal_type) -> None:
         invalid_params=(literal_type,),
         exception_type=RandomizeError,
 
-        error_name="INVALID TARGET TYPE",
+        error_name="RANDOMIZE_TYPE_ORIGIN_ERROR",
         label="literal_type",
         value=literal_type,
         problem="The literal_type is not a Literal type.",

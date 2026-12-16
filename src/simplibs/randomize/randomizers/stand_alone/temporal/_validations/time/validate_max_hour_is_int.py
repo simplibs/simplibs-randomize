@@ -12,7 +12,7 @@ def validate_max_hour_is_int(
         return
 
     raise RandomizeError(
-        error_name="INVALID PARAMETER TYPE",
+        error_name="RANDOMIZE_PARAM_TYPE_ERROR",
         label="max_hour",
         value=max_hour,
         problem=f"Expected an int, but received {type(max_hour).__name__}.",

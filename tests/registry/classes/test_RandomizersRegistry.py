@@ -6,8 +6,7 @@ def dummy_generator(type_hint=None):
     return "global_registry_dummy"
 
 
-def test_randomizers_registry_initialization_and_repr():
-    """Verifies that RandomizersRegistry initializes with empty dicts, correct default counts, and valid __repr__."""
+def test_randomizers_registry_initialization_and_repr() -> None:
     registry = RandomizersRegistry()
 
     assert isinstance(registry._user_randomizers, dict)
@@ -24,8 +23,7 @@ def test_randomizers_registry_initialization_and_repr():
     assert f"defaults_count={len(registry._default_randomizers)}" in repr_str
 
 
-def test_randomizers_registry_dunders_and_fallback():
-    """Verifies direct dunder operations (assignment, retrieval, membership, deletion) and default fallbacks."""
+def test_randomizers_registry_dunders_and_fallback() -> None:
     registry = RandomizersRegistry()
 
     # 1. Test fallback to system defaults (int is part of ALL_DEFAULT)
@@ -48,8 +46,7 @@ def test_randomizers_registry_dunders_and_fallback():
     assert len(registry._user_randomizers) == 0
 
 
-def test_randomizers_registry_subclass_search():
-    """Verifies registration and inheritance-based subclass searches on the registry."""
+def test_randomizers_registry_subclass_search() -> None:
     registry = RandomizersRegistry()
 
     class BaseClass:
@@ -68,8 +65,7 @@ def test_randomizers_registry_subclass_search():
     assert found is dummy_generator
 
 
-def test_randomizers_registry_integration_lifecycle_and_context():
-    """Verifies the complete integration lifecycle: context management, context-bound execution, and reset."""
+def test_randomizers_registry_integration_lifecycle_and_context() -> None:
     registry = RandomizersRegistry()
 
     class CustomType:

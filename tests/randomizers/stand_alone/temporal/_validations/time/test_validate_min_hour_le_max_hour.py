@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import (
@@ -24,9 +25,7 @@ from simplibs.randomize.exceptions import RandomizeError
         (10, 23),
     ],
 )
-def test_valid_values(subtests, min_val, max_val) -> None:
-    """Test happy path when min_hour is less than or equal to max_hour."""
-
+def test_valid_values(subtests: Any, min_val: Any, max_val: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_min_hour_le_max_hour,
@@ -47,9 +46,7 @@ def test_valid_values(subtests, min_val, max_val) -> None:
         (12, 11),
     ],
 )
-def test_invalid_values(subtests, min_val, max_val) -> None:
-    """Test that min_hour greater than max_hour raises RandomizeError."""
-
+def test_invalid_values(subtests: Any, min_val: Any, max_val: Any) -> None:
     assert_exception_function(
         subtests,
         validate_min_hour_le_max_hour,
@@ -57,7 +54,7 @@ def test_invalid_values(subtests, min_val, max_val) -> None:
         invalid_params=(min_val, max_val),
         exception_type=RandomizeError,
 
-        error_name="INVALID RANGE",
+        error_name="RANDOMIZE_PARAM_RANGE_ERROR",
         label="min_hour vs max_hour",
         value=(min_val, max_val),
         problem=f"min_hour ({min_val}) is greater than max_hour ({max_val}).",

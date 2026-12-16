@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import (
@@ -25,9 +26,7 @@ from simplibs.randomize.exceptions import RandomizeError
         ".",
     ],
 )
-def test_valid_value(subtests, valid_value) -> None:
-    """Test happy path for extensions starting with a dot."""
-
+def test_valid_value(subtests: Any, valid_value: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_extension_starts_with_dot,
@@ -49,9 +48,7 @@ def test_valid_value(subtests, valid_value) -> None:
         "",
     ],
 )
-def test_invalid_value(subtests, invalid_value) -> None:
-    """Test that extensions not starting with a dot raise RandomizeError."""
-
+def test_invalid_value(subtests: Any, invalid_value: Any) -> None:
     assert_exception_function(
         subtests,
         validate_extension_starts_with_dot,
@@ -59,7 +56,7 @@ def test_invalid_value(subtests, invalid_value) -> None:
         invalid_params=(invalid_value,),
         exception_type=RandomizeError,
 
-        error_name="INVALID EXTENSION FORMAT",
+        error_name="RANDOMIZE_PATH_EXTENSION_ERROR",
         label="extension",
         value=invalid_value,
         problem=f"Extension '{invalid_value}' does not start with a dot ('.').",

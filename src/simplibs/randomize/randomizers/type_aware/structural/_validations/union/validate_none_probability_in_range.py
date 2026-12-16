@@ -11,7 +11,7 @@ def validate_none_probability_in_range(
         return
 
     raise RandomizeError(
-        error_name="PARAMETER OUT OF BOUNDS",
+        error_name="RANDOMIZE_PARAM_BOUNDS_ERROR",
         label="none_probability",
         value=none_probability,
         problem="The none_probability value is outside the range 0.0–1.0.",

@@ -4,7 +4,7 @@ from ._validations.int import (
     validate_min_value_is_int,
     validate_max_value_is_int,
 )
-from ._validations.common_decimal_foat_int import (
+from ._validations.common_decimal_float_int import (
     validate_min_value_le_max_value,
 )
 
@@ -17,17 +17,14 @@ def randomize_int(
     """
     Generates a random integer within a specified range.
 
-    Parameters:
-        min_value (int, optional):
-            Lower bound (inclusive).
+    Args:
+        min_value: Lower bound (inclusive).
             Defaults to 0.
-        max_value (int, optional):
-            Upper bound (inclusive).
+        max_value: Upper bound (inclusive).
             Defaults to 1000.
 
     Returns:
-        int:
-            Random integer from the interval [min_value, max_value].
+        Random integer from the interval [min_value, max_value].
     """
 
     # 1. Validations

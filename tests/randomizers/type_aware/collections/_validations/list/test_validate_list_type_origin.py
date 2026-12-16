@@ -27,9 +27,7 @@ from simplibs.randomize.exceptions import RandomizeError
         List,
     ],
 )
-def test_valid_values(subtests, list_type) -> None:
-    """Test happy path when list_type has list as its origin."""
-
+def test_valid_values(subtests: Any, list_type: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_list_type_origin,
@@ -53,9 +51,7 @@ def test_valid_values(subtests, list_type) -> None:
         str,
     ],
 )
-def test_invalid_values(subtests, list_type) -> None:
-    """Test that list_type without list origin raises RandomizeError."""
-
+def test_invalid_values(subtests: Any, list_type: Any) -> None:
     assert_exception_function(
         subtests,
         validate_list_type_origin,
@@ -63,7 +59,7 @@ def test_invalid_values(subtests, list_type) -> None:
         invalid_params=(list_type,),
         exception_type=RandomizeError,
 
-        error_name="INVALID TARGET TYPE",
+        error_name="RANDOMIZE_TYPE_ORIGIN_ERROR",
         label="list_type",
         value=list_type,
         problem="The list_type origin is not 'list'.",

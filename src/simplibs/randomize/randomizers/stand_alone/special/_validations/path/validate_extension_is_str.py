@@ -12,7 +12,7 @@ def validate_extension_is_str(
         return
 
     raise RandomizeError(
-        error_name="INVALID PARAMETER TYPE",
+        error_name="RANDOMIZE_PARAM_TYPE_ERROR",
         label="extension",
         value=extension,
         problem=f"Expected str, but received {type(extension).__name__}.",

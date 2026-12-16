@@ -1,10 +1,10 @@
 from collections.abc import Iterable, Mapping
 from typing import Any, Protocol, TypeVar, runtime_checkable
-
+# Inners
+from .RegistryBaseProtocol import RegistryBaseProtocol
+# Annotations
 K = TypeVar("K")
 V = TypeVar("V")
-
-from .RegistryBaseProtocol import RegistryBaseProtocol
 
 
 @runtime_checkable

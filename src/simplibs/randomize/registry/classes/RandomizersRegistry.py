@@ -1,7 +1,7 @@
 from typing import TypeVar
 # Inners
-from ._mixins.commons import PublickHelpers, ContextualApi
-from ._mixins.globals import MappingMethods, MappingDunders, SubclassMethods, KeyCeckers
+from ._mixins.commons import PublicHelpers, ContextualApi
+from ._mixins.globals import MappingMethods, MappingDunders, SubclassMethods, KeyCheckers
 from .RegistryBase import RegistryBase
 # Annotations
 K = TypeVar("K")
@@ -12,8 +12,8 @@ class RandomizersRegistry(
     MappingDunders,                 # Core MutableMapping dunder protocols (__getitem__, __setitem__, ...)
     MappingMethods,                 # Derived mapping operations built on dunders (clear, pop)
     SubclassMethods,                # Inheritance inspection and type hierarchy searches (subclass_search, has_subclasses)
-    KeyCeckers,                     # Read-only introspection of keys across storage layers
-    PublickHelpers,                 # High-level user interface actions (add, remove, reset)
+    KeyCheckers,                     # Read-only introspection of keys across storage layers
+    PublicHelpers,                 # High-level user interface actions (add, remove, reset)
     ContextualApi,                  # Context-bound execution wrappers for randomizer functions
     RegistryBase[K, V],             # Shared base class providing defaults and context manager support
 ):
@@ -64,8 +64,8 @@ _DESIGN_NOTES = """
 
 ## Purpose & Architecture
 - `RandomizersRegistry` implements a modular architecture using mixin classes. 
-- By splitting concerns into dedicated mixins (`MappingDunders`, `SubclassMethods`, `KeyCeckers`, 
-  `PublickHelpers`, and `ContextualApi`), the codebase remains clean, highly testable, and strictly organized.
+- By splitting concerns into dedicated mixins (`MappingDunders`, `SubclassMethods`, `KeyCheckers`, 
+  `PublicHelpers`, and `ContextualApi`), the codebase remains clean, highly testable, and strictly organized.
 
 ## Design & Implementation Details
 - **Encapsulated State (`_user_randomizers`, `_subclass_index`):** Protected via read-only properties 

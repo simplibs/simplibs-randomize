@@ -29,9 +29,7 @@ class CallableClass:
         CallableClass(),
     ],
 )
-def test_valid_callable_value(subtests, valid_value) -> None:
-    """Test happy path for valid callable randomizer values."""
-
+def test_valid_callable_value(subtests: Any, valid_value: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_value_is_not_callable,
@@ -53,9 +51,7 @@ def test_valid_callable_value(subtests, valid_value) -> None:
         [1, 2, 3],          # list
     ],
 )
-def test_invalid_non_callable_value(subtests, invalid_value) -> None:
-    """Test that passing non-callable values as randomizers raises RandomizeError."""
-
+def test_invalid_non_callable_value(subtests: Any, invalid_value: Any) -> None:
     key = int
 
     assert_exception_function(
@@ -65,7 +61,7 @@ def test_invalid_non_callable_value(subtests, invalid_value) -> None:
         invalid_params=(key, invalid_value),
         exception_type=RandomizeError,
 
-        error_name="INVALID RANDOMIZER TYPE",
+        error_name="RANDOMIZE_REGISTRY_INVALID_RANDOMIZER_ERROR",
         label="value",
         value=invalid_value,
         problem=f"The randomizer value for key '{key}' must be callable, but received {type(invalid_value).__name__}.",

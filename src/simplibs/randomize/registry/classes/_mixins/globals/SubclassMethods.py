@@ -24,6 +24,10 @@ class SubclassMethods:
     ) -> V | None:
         """Looks up a randomizer registered for a base class of `value_type`.
 
+        The nearest base class in the method resolution order wins, independently of the order
+        in which the classes were registered: with Animal registered before Dog, a Puppy(Dog)
+        gets the randomizer of Dog.
+
         Args:
             value_type: Target class or type to check against registered base classes.
 
@@ -33,6 +37,12 @@ class SubclassMethods:
         if not isinstance(value_type, type):
             return None
 
+        # 1. The nearest registered base class in the MRO wins
+        for base_type in value_type.__mro__:
+            if base_type in self._subclass_index:
+                return self._subclass_index[base_type]
+
+        # 2. Virtual subclasses (ABC.register) are not part of the MRO
         for base_type, randomizer in self._subclass_index.items():
             if issubclass(value_type, base_type):
                 return randomizer
@@ -56,5 +66,10 @@ _DESIGN_NOTES = """
 ## Design & Implementation Details
 - **Type Guarding:** Checks `isinstance(value_type, type)` explicitly to ensure that non-class instances 
   or invalid type hints do not raise `TypeError` during `issubclass()` evaluation.
+- **Nearest Base Wins:** Walks `value_type.__mro__` from the class itself towards `object` and returns the first class
+  that is registered. The result depends only on the class hierarchy, not on the order of registration.
+  (A linear scan in registration order would give a `Puppy(Dog)` the randomizer of `Animal`, if `Animal` was registered first.)
+- **Virtual Subclasses:** Classes registered through `ABC.register` do not appear in the MRO. A second pass with `issubclass()`
+  over the index keeps them working; it is only reached when the MRO pass found nothing.
 - **Short-Circuiting:** Returns `None` immediately if the subclass index is empty or if no matching base class is found.
 """

@@ -8,6 +8,5 @@ from simplibs.randomize.registry.classes._mixins._protocols.RandomizersRegistryP
 # ---------------------------------------------------------
 
 def test_randomizers_registry_conforms_to_specific_protocol() -> None:
-    """Verifies that RandomizersRegistry satisfies the RandomizersRegistryProtocol contract at runtime."""
     registry = RandomizersRegistry()
     assert isinstance(registry, RandomizersRegistryProtocol)

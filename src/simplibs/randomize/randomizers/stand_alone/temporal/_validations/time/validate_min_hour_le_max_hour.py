@@ -12,7 +12,7 @@ def validate_min_hour_le_max_hour(
         return
 
     raise RandomizeError(
-        error_name="INVALID RANGE",
+        error_name="RANDOMIZE_PARAM_RANGE_ERROR",
         label="min_hour vs max_hour",
         value=(min_hour, max_hour),
         problem=f"min_hour ({min_hour}) is greater than max_hour ({max_hour}).",

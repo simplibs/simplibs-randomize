@@ -19,7 +19,7 @@ def validate_exclude_not_all_members(
         return
 
     raise RandomizeError(
-        error_name="NO AVAILABLE MEMBERS",
+        error_name="RANDOMIZE_ENUM_NO_MEMBERS_LEFT_ERROR",
         label="exclude",
         # Ordering ensures a stable and predictable order of elements in tests
         value=sorted(list(exclude_set), key=lambda x: x.name),

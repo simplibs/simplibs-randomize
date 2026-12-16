@@ -22,9 +22,7 @@ from simplibs.randomize.exceptions import RandomizeError
         999,
     ],
 )
-def test_raise_pop_key_not_found(subtests, key) -> None:
-    """Test that missing keys during pop operations raise RandomizeError with correct guidance."""
-
+def test_raise_pop_key_not_found(subtests: Any, key: Any) -> None:
     assert_exception_function(
         subtests,
         raise_pop_key_not_found,
@@ -32,7 +30,7 @@ def test_raise_pop_key_not_found(subtests, key) -> None:
         invalid_params=(key,),
         exception_type=RandomizeError,
 
-        error_name="POP KEY NOT FOUND",
+        error_name="RANDOMIZE_REGISTRY_POP_NOT_FOUND_ERROR",
         label="key",
         value=key,
         problem=f"Cannot pop key '{key}' because it was not found in the registry overrides.",

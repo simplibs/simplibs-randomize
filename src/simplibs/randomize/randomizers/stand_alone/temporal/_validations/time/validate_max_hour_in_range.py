@@ -11,7 +11,7 @@ def validate_max_hour_in_range(
         return
 
     raise RandomizeError(
-        error_name="PARAMETER OUT OF BOUNDS",
+        error_name="RANDOMIZE_PARAM_BOUNDS_ERROR",
         label="max_hour",
         value=max_hour,
         problem=f"The max_hour value {max_hour} is outside the allowed range [0, 23].",

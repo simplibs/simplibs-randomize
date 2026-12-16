@@ -1,7 +1,7 @@
 from typing import TypeVar
 # Inners
-from ._mixins.commons import PublickHelpers, ContextualApi
-from ._mixins.locals import MappingMethods, MappingDunders, SubclassMethods, KeyCeckers
+from ._mixins.commons import PublicHelpers, ContextualApi
+from ._mixins.locals import MappingMethods, MappingDunders, SubclassMethods, KeyCheckers
 from .RegistryBase import RegistryBase
 # Annotations
 K = TypeVar("K")
@@ -12,8 +12,8 @@ class LocalRegistry(
     MappingDunders,                 # Core MutableMapping dunder protocols with multi-tier fallback
     MappingMethods,                 # Derived local mapping operations built on dunders (clear, pop)
     SubclassMethods,                # Cascading inheritance inspection across local and global layers
-    KeyCeckers,                     # Read-only dual-layer introspection of keys and storage tiers
-    PublickHelpers,                 # High-level user interface actions for local scopes (add, remove, reset)
+    KeyCheckers,                     # Read-only dual-layer introspection of keys and storage tiers
+    PublicHelpers,                 # High-level user interface actions for local scopes (add, remove, reset)
     ContextualApi,                  # Context-bound execution wrappers for randomizer functions
     RegistryBase[K, V],             # Shared base class providing defaults and context manager support
 ):
@@ -93,4 +93,7 @@ value = reg.randomize(dict[str, MyType])   # Instance method, manages `with` aut
 (`_local_user_randomizers` and `_local_subclass_index`).
 * **Global Fallback Link:** References `RANDOMIZERS` user dictionaries and subclass indexes
 via read-only properties, ensuring read-access cascades into global overrides seamlessly.
+
+## Lazy Import
+- `RANDOMIZERS` is imported inside `__init__`: the module of the singleton creates a `RandomizersRegistry` from this package, so a top-level import of the singleton would be circular.
 """

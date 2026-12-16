@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING
 # Outers
 from ..RANDOMIZERS import RANDOMIZERS
 # Inners
-from ._CURRENT_REGISTRY import _CURRENT_REGISTRY
+from .CURRENT_REGISTRY import CURRENT_REGISTRY
 # Annotations
 if TYPE_CHECKING:
     from ..classes.RegistryBase import RegistryBase
@@ -14,7 +14,7 @@ def get_current_registry() -> "RegistryBase":
     Falls back to the global RANDOMIZERS singleton when no registry
     has been activated via a `with` block.
     """
-    local_registry = _CURRENT_REGISTRY.get()
+    local_registry = CURRENT_REGISTRY.get()
 
     return (
         RANDOMIZERS
@@ -33,7 +33,7 @@ _DESIGN_NOTES = """
   deciding whether to use an active thread-safe context registry or fall back to the global singleton.
 
 ## Purpose & Architecture
-- `get_current_registry` checks the `_CURRENT_REGISTRY` context variable. 
+- `get_current_registry` checks the `CURRENT_REGISTRY` context variable. 
 - If a custom or local registry has been activated via a `with` statement, it returns that instance. 
 - Otherwise, it safely falls back to the default global `RANDOMIZERS` instance.
 

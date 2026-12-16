@@ -3,9 +3,7 @@ from simplibs.randomize.tools.decorator import value_type_name
 from simplibs.randomize.exceptions.RandomizeError import RandomizeError
 
 
-def test_value_type_name_decorator_success():
-    """Verifies that the decorator successfully attaches the _value_type_name attribute to a callable."""
-
+def test_value_type_name_decorator_success() -> None:
     @value_type_name("target_type")
     def dummy_generator(target_type=None, prefix="val"):
         return f"{prefix}_{target_type}"
@@ -19,9 +17,7 @@ def test_value_type_name_decorator_success():
     assert result == "test_int"
 
 
-def test_value_type_name_invalid_param_name_raises_error():
-    """Verifies that passing a non-string parameter name raises the unified RandomizeError."""
-
+def test_value_type_name_invalid_param_name_raises_error() -> None:
     with pytest.raises(RandomizeError) as exc_info:
         @value_type_name(123)  # Invalid non-string param_name
         def dummy_generator(type_hint=None):

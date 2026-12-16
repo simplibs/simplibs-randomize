@@ -12,7 +12,7 @@ def validate_value_is_not_callable(
     if not callable(value):
 
         raise RandomizeError(
-            error_name="INVALID RANDOMIZER TYPE",
+            error_name="RANDOMIZE_REGISTRY_INVALID_RANDOMIZER_ERROR",
             label="value",
             value=value,
             problem=f"The randomizer value for key '{key}' must be callable, but received {type(value).__name__}.",

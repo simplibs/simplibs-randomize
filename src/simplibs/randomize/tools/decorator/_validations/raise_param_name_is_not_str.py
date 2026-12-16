@@ -1,4 +1,4 @@
-from typing import Any, Callable
+from typing import Any, Callable, NoReturn
 # Outers
 from ....exceptions import RandomizeError
 
@@ -6,13 +6,13 @@ from ....exceptions import RandomizeError
 def raise_param_name_is_not_str(
     param_name: Any,
     func: Callable[..., Any],
-) -> None:
+) -> NoReturn:
     """Raises an exception indicating that param_name passed to the decorator is not of type str."""
 
     func_name = getattr(func, "__name__", str(func))
 
     raise RandomizeError(
-        error_name="INVALID DECORATOR PARAMETER TYPE",
+        error_name="RANDOMIZE_DECORATOR_PARAM_ERROR",
         label="param_name",
         value=param_name,
         problem=f"Expected a str for @value_type_name, but received {type(param_name).__name__}.",

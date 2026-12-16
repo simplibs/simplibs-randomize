@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 from datetime import date, datetime
 # Test tools
@@ -26,9 +27,7 @@ from simplibs.randomize.exceptions import RandomizeError
         (datetime(2024, 6, 1, 12, 0), datetime(2024, 6, 1, 12, 0), "datetime"),
     ],
 )
-def test_valid_values(subtests, start, end, type_name) -> None:
-    """Test happy path when start is less than or equal to end."""
-
+def test_valid_values(subtests: Any, start: Any, end: Any, type_name: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_start_le_end,
@@ -48,9 +47,7 @@ def test_valid_values(subtests, start, end, type_name) -> None:
         (datetime(2026, 1, 1, 10, 0), datetime(2020, 1, 1, 10, 0), "datetime"),
     ],
 )
-def test_invalid_values(subtests, start, end, type_name) -> None:
-    """Test that start after end raises RandomizeError."""
-
+def test_invalid_values(subtests: Any, start: Any, end: Any, type_name: Any) -> None:
     func_name = f"randomize_{type_name}"
 
     assert_exception_function(
@@ -60,7 +57,7 @@ def test_invalid_values(subtests, start, end, type_name) -> None:
         invalid_params=(start, end, type_name),
         exception_type=RandomizeError,
 
-        error_name="INVALID RANGE",
+        error_name="RANDOMIZE_PARAM_RANGE_ERROR",
         label="start vs end",
         value=(start, end),
         problem=f"start {type_name} ({start}) is after end {type_name} ({end}).",

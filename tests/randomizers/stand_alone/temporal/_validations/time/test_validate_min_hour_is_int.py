@@ -25,9 +25,7 @@ from simplibs.randomize.exceptions import RandomizeError
         23,
     ],
 )
-def test_valid_value(subtests, valid_value) -> None:
-    """Test happy path for valid integer min_hour values."""
-
+def test_valid_value(subtests: Any, valid_value: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_min_hour_is_int,
@@ -50,9 +48,7 @@ def test_valid_value(subtests, valid_value) -> None:
         [8],     # list
     ],
 )
-def test_invalid_value(subtests, invalid_value) -> None:
-    """Test that non-integer min_hour values raise RandomizeError."""
-
+def test_invalid_value(subtests: Any, invalid_value: Any) -> None:
     assert_exception_function(
         subtests,
         validate_min_hour_is_int,
@@ -60,7 +56,7 @@ def test_invalid_value(subtests, invalid_value) -> None:
         invalid_params=(invalid_value,),
         exception_type=RandomizeError,
 
-        error_name="INVALID PARAMETER TYPE",
+        error_name="RANDOMIZE_PARAM_TYPE_ERROR",
         label="min_hour",
         value=invalid_value,
         problem=f"Expected an int, but received {type(invalid_value).__name__}.",

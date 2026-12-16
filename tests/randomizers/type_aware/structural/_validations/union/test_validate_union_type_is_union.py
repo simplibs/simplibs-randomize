@@ -26,9 +26,7 @@ from simplibs.randomize.exceptions import RandomizeError
         int | None,
     ],
 )
-def test_valid_values(subtests, union_type) -> None:
-    """Test happy path when union_type is a Union type."""
-
+def test_valid_values(subtests: Any, union_type: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_union_type_is_union,
@@ -51,9 +49,7 @@ def test_valid_values(subtests, union_type) -> None:
         123,
     ],
 )
-def test_invalid_values(subtests, union_type) -> None:
-    """Test that non-Union types raise RandomizeError."""
-
+def test_invalid_values(subtests: Any, union_type: Any) -> None:
     assert_exception_function(
         subtests,
         validate_union_type_is_union,
@@ -61,7 +57,7 @@ def test_invalid_values(subtests, union_type) -> None:
         invalid_params=(union_type,),
         exception_type=RandomizeError,
 
-        error_name="INVALID TARGET TYPE",
+        error_name="RANDOMIZE_TYPE_ORIGIN_ERROR",
         label="union_type",
         value=union_type,
         problem="The union_type is not a Union type.",

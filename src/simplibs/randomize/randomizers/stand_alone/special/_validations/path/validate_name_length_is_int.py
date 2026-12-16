@@ -12,7 +12,7 @@ def validate_name_length_is_int(
         return
 
     raise RandomizeError(
-        error_name="INVALID PARAMETER TYPE",
+        error_name="RANDOMIZE_PARAM_TYPE_ERROR",
         label="name_length",
         value=name_length,
         problem=f"Expected an int, but received {type(name_length).__name__}.",

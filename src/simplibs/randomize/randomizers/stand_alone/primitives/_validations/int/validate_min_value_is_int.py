@@ -12,7 +12,7 @@ def validate_min_value_is_int(
         return
 
     raise RandomizeError(
-        error_name="INVALID PARAMETER TYPE",
+        error_name="RANDOMIZE_PARAM_TYPE_ERROR",
         label="min_value",
         value=min_value,
         problem=f"Expected an int, but received {type(min_value).__name__}.",

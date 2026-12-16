@@ -12,7 +12,7 @@ def validate_literal_type_is_literal(
         return
 
     raise RandomizeError(
-        error_name="INVALID TARGET TYPE",
+        error_name="RANDOMIZE_TYPE_ORIGIN_ERROR",
         label="literal_type",
         value=literal_type,
         problem="The literal_type is not a Literal type.",

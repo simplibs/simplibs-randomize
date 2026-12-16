@@ -1,6 +1,6 @@
 # Inners
 from .validate_true_probability_in_range import validate_true_probability_in_range
-from .validate_true_probability_is_float import validate_true_probability_is_float
+from .validate_true_probability_is_numeric import validate_true_probability_is_numeric
 
 
 _DESIGN_NOTES = """
@@ -11,8 +11,8 @@ Provides specialized validation and exception-raising utilities for `randomize_b
 
 ## Exported Functions
 
-| Function                             | Description                                                                                     |
-| :----------------------------------- | :---------------------------------------------------------------------------------------------- |
-| `validate_true_probability_in_range` | Enforces that `true_probability` stays within the `[0.0, 1.0]` bounds.                           |
-| `validate_true_probability_is_float` | Enforces that `true_probability` is strictly a floating-point number.                          |
+| Function                              | Description                                                                                     |
+| :------------------------------------ | :---------------------------------------------------------------------------------------------- |
+| `validate_true_probability_in_range`  | Enforces that `true_probability` stays within the `[0.0, 1.0]` bounds.                           |
+| `validate_true_probability_is_numeric`| Enforces that `true_probability` is a `float` or an `int` (not a `bool`).                       |
 """

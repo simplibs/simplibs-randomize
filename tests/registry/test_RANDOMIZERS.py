@@ -1,4 +1,5 @@
 import pytest
+from simplibs.randomize.exceptions import RandomizeError
 from simplibs.randomize.registry.RANDOMIZERS import (
     RANDOMIZERS,
     add_randomizer,
@@ -15,13 +16,11 @@ def dummy_generator(type_hint=None):
     return "singleton_dummy"
 
 
-def test_randomizers_singleton_instance():
-    """Verifies that RANDOMIZERS is a valid instance of RandomizersRegistry."""
+def test_randomizers_singleton_instance() -> None:
     assert isinstance(RANDOMIZERS, RandomizersRegistry)
 
 
-def test_exported_add_and_remove_functions():
-    """Verifies module-level add_randomizer, add_randomizers, remove_randomizer, and remove_randomizers operate on the singleton."""
+def test_exported_add_and_remove_functions() -> None:
     class TypeA: pass
     class TypeB: pass
     class TypeC: pass
@@ -51,8 +50,7 @@ def test_exported_add_and_remove_functions():
         RANDOMIZERS.reset()
 
 
-def test_exported_subclass_search_and_reset_functions():
-    """Verifies subclass_search and reset_randomizers module-level functions work correctly."""
+def test_exported_subclass_search_and_reset_functions() -> None:
     class BaseClass: pass
     class SubClass(BaseClass): pass
 
@@ -70,3 +68,30 @@ def test_exported_subclass_search_and_reset_functions():
 
     finally:
         RANDOMIZERS.reset()
+
+
+def test_the_default_randomizers_of_the_singleton_are_read_only() -> None:
+    with pytest.raises(TypeError):
+        RANDOMIZERS._default_randomizers[int] = lambda: 1  # type: ignore[index]
+
+
+def test_pop_does_not_remove_a_default_and_without_a_default_value_it_raises() -> None:
+    with pytest.raises(RandomizeError) as caught:
+        RANDOMIZERS.pop(int)
+
+    assert caught.value.error_name == "RANDOMIZE_REGISTRY_POP_NOT_FOUND_ERROR"
+    assert RANDOMIZERS.get(int) is not None
+
+
+def test_pop_of_a_default_key_with_a_default_value_returns_that_value() -> None:
+    assert RANDOMIZERS.pop(int, "fallback") == "fallback"
+    assert RANDOMIZERS.get(int) is not None
+
+
+def test_pop_removes_a_user_override_and_the_default_comes_back() -> None:
+    default = RANDOMIZERS[int]
+    override = lambda *_: 1
+    RANDOMIZERS[int] = override
+
+    assert RANDOMIZERS.pop(int) is override
+    assert RANDOMIZERS[int] is default

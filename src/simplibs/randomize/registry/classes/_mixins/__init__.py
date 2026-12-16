@@ -16,7 +16,7 @@ Acts as a structural container holding modular mixin components and validation h
 | :------------ | :---------------------------------------------------------------------------------------------- |
 | `_protocols`  | Contains internal typing protocols (`typing.Protocol`) used for structural type safety across mixins. |
 | `_validations`| Contains specialized exception helpers and input validation utilities for registry operations.  |
-| `commons`     | Contains shared high-level helpers and context manager execution wrappers (`ContextualApi`, `PublickHelpers`). |
+| `commons`     | Contains shared high-level helpers and context manager execution wrappers (`ContextualApi`, `PublicHelpers`). |
 | `globals`     | Contains mixin components implementing single-tier global singleton registry behaviors.         |
 | `locals`      | Contains mixin components implementing dual-tier local registry behaviors with global fallback. |
 """

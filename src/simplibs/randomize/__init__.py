@@ -1,22 +1,14 @@
-# Core Facade Functions
+# Inners
 from .randomize import randomize
 from .get_randomizer import get_randomizer
 from .bulk_randomizer import bulk_randomizer
-
-# Tools - decorator
 from .tools.decorator import value_type_name
-
-# Exceptions
 from .exceptions import RandomizeError
-
-# Registry - classes
 from .registry.classes import (
     RegistryBase,
     RandomizersRegistry,
     LocalRegistry
 )
-
-# Registry - main global registry
 from .registry import (
     RANDOMIZERS,
     add_randomizer,
@@ -26,8 +18,6 @@ from .registry import (
     reset_randomizers,
     subclass_search,
 )
-
-# Randomizers - registry dicts
 from .randomizers import (
     ALL_DEFAULT,
     ALL_STAND_ALONE,
@@ -39,15 +29,10 @@ from .randomizers import (
     ALL_COLLECTIONS,
     ALL_STRUCTURAL,
 )
-
-
-# Meta Type Generators
 from .randomizers.meta_types import (
     get_none,
     randomize_any
 )
-
-# Standalone Generators (Primitives)
 from .randomizers.stand_alone.primitives import (
     randomize_bool,
     randomize_bytes,
@@ -56,30 +41,22 @@ from .randomizers.stand_alone.primitives import (
     randomize_int,
     randomize_str,
 )
-
-# Standalone Generators (Special)
 from .randomizers.stand_alone.special import (
     randomize_path,
     randomize_uuid,
 )
-
-# Standalone Generators (Temporal)
 from .randomizers.stand_alone.temporal import (
     randomize_date,
     randomize_datetime,
     randomize_time,
     randomize_timedelta,
 )
-
-# Type-Aware Generators (Collections)
 from .randomizers.type_aware.collections import (
     randomize_dict,
     randomize_list,
     randomize_set,
     randomize_tuple,
 )
-
-# Type-Aware Generators (Structural)
 from .randomizers.type_aware.structural import (
     randomize_enum,
     randomize_literal,

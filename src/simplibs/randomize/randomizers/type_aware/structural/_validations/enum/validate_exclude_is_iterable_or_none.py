@@ -13,7 +13,7 @@ def validate_exclude_is_iterable_or_none(
         return
 
     raise RandomizeError(
-        error_name="INVALID PARAMETER TYPE",
+        error_name="RANDOMIZE_PARAM_TYPE_ERROR",
         label="exclude",
         value=exclude,
         problem="The exclude parameter is not None and not an iterable.",

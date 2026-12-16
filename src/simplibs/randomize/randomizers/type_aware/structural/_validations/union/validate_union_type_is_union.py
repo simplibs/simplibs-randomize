@@ -14,7 +14,7 @@ def validate_union_type_is_union(
         return
 
     raise RandomizeError(
-        error_name="INVALID TARGET TYPE",
+        error_name="RANDOMIZE_TYPE_ORIGIN_ERROR",
         label="union_type",
         value=union_type,
         problem="The union_type is not a Union type.",

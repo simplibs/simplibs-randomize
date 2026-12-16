@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 from enum import Enum
 # Test tools
@@ -33,9 +34,7 @@ class EmptyEnum(Enum):
         ValidEnum,
     ],
 )
-def test_valid_values(subtests, enum_type) -> None:
-    """Test happy path when enum_type defines at least one member."""
-
+def test_valid_values(subtests: Any, enum_type: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_enum_type_has_members,
@@ -54,9 +53,7 @@ def test_valid_values(subtests, enum_type) -> None:
         EmptyEnum,
     ],
 )
-def test_invalid_values(subtests, enum_type) -> None:
-    """Test that empty enum_type raises RandomizeError."""
-
+def test_invalid_values(subtests: Any, enum_type: Any) -> None:
     assert_exception_function(
         subtests,
         validate_enum_type_has_members,
@@ -64,7 +61,7 @@ def test_invalid_values(subtests, enum_type) -> None:
         invalid_params=(enum_type,),
         exception_type=RandomizeError,
 
-        error_name="EMPTY ENUM",
+        error_name="RANDOMIZE_ENUM_EMPTY_ERROR",
         label="enum_type",
         value=enum_type,
         problem="The enum_type does not define any members.",

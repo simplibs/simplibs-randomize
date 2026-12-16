@@ -11,7 +11,7 @@ def validate_exponent_is_non_positive(
         return
 
     raise RandomizeError(
-        error_name="PARAMETER OUT OF BOUNDS",
+        error_name="RANDOMIZE_PARAM_BOUNDS_ERROR",
         label="exponent",
         value=exponent,
         problem=f"The exponent value {exponent} cannot be positive.",

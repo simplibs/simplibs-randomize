@@ -1,5 +1,5 @@
 # Inners
-from ._CURRENT_REGISTRY import _CURRENT_REGISTRY
+from .CURRENT_REGISTRY import CURRENT_REGISTRY
 from .get_current_registry import get_current_registry
 
 
@@ -13,6 +13,6 @@ Provides internal thread-safe context management utilities for tracking and reso
 
 | Component             | Description                                                                                     |
 | :-------------------- | :---------------------------------------------------------------------------------------------- |
-| `_CURRENT_REGISTRY`   | Context variable holding the currently active registry instance for the current execution thread.|
+| `CURRENT_REGISTRY`   | Context variable holding the currently active registry instance for the current execution thread.|
 | `get_current_registry`| Retrieves the active registry from context, falling back to the global `RANDOMIZERS` singleton. |
 """

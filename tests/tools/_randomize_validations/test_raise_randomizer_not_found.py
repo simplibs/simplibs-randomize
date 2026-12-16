@@ -26,9 +26,7 @@ class CustomUnregisteredType:
         str,
     ],
 )
-def test_raise_randomizer_not_found(subtests, value_type) -> None:
-    """Test that missing randomizers raise RandomizeError with correct context and remediation instructions."""
-
+def test_raise_randomizer_not_found(subtests: Any, value_type: Any) -> None:
     type_name = getattr(value_type, "__name__", str(value_type))
 
     assert_exception_function(
@@ -38,7 +36,7 @@ def test_raise_randomizer_not_found(subtests, value_type) -> None:
         invalid_params=(value_type,),
         exception_type=RandomizeError,
 
-        error_name="RANDOMIZER_NOT_FOUND",
+        error_name="RANDOMIZE_RESOLVE_NOT_FOUND_ERROR",
         exception=KeyError,
         label="value_type",
         value=value_type,

@@ -1,7 +1,6 @@
 import random
-from typing import Any
 from collections.abc import Iterable
-from enum import Enum, EnumType
+from enum import Enum
 # Outers
 from ....tools.decorator import value_type_name
 # Inners
@@ -17,29 +16,26 @@ from ._validations.enum import (
 
 @value_type_name("enum_type")
 def randomize_enum(
-    enum_type: type[Enum] = Enum,
+    enum_type: type[Enum],
     *,
     exclude: Iterable[Enum] | None = None,
-) -> Enum | None:
+) -> Enum:
     """
     Generates a random Enum member from a provided Enum class.
 
-    Parameters:
-        enum_type (type[Enum], optional):
-            Enum class from which a member is selected.
-            Defaults to Enum.
-        exclude (Iterable[Enum] | None, optional):
-            Optional iterable of specific Enum members to exclude from selection.
+    Args:
+        enum_type: Enum class from which a member is selected. The base class Enum itself has no members
+            and is rejected.
+        exclude: Optional iterable of specific Enum members to exclude from selection.
             Defaults to None.
 
     Returns:
-        Enum | None:
-            Randomly selected Enum member, or None if an unparameterized base Enum is provided.
+        Randomly selected Enum member.
     """
 
-    # 1. Fallback pro nezadanou / obecnou třídu Enum
-    if enum_type in (Enum, EnumType, Any):
-        return None
+    # 1. Snapshot of exclude (a one-shot iterator would be used up by the validations)
+    if isinstance(exclude, Iterable):
+        exclude = tuple(exclude)
 
     # 2. Validations
     if not (
@@ -71,29 +67,27 @@ _DESIGN_NOTES = """
 # randomize_enum
 
 ## Conceptual Overview
-- Type: `enum.Enum` (Enumeration Class).
-- Purpose: Selects an instance member from a Python `Enum` class while supporting exclusions.
-- Use Case: Used for generating mock status flags, domain modes, roles, multi-state machine states, 
-  and categorical properties.
+- Type: Enum class (`type[Enum]`).
+- Purpose: Selects a random member of a concrete Enum class, optionally leaving some members out.
+- Use Case: Used for generating mock status, category and mode values.
 
 ## Purpose & Architecture
-`randomize_enum` is a structural type-aware randomizer decorated with `@value_type_name("enum_type")`. 
-It validates that the input class derives from `enum.Enum`, filters out any excluded members, 
-and uniformly selects a member from the remaining candidates.
+`randomize_enum` is a type-aware structural randomizer decorated with `@value_type_name("enum_type")`,
+so `randomize(Color)` binds `Color` into `enum_type` automatically.
 
 ## Design & Implementation Details
-- Decorator Integration: Decorated with `@value_type_name("enum_type")`, enabling `randomize()` 
-  to automatically pass target Enum classes into `enum_type`.
-- Unbound Fallback: If generic `Enum`, `EnumType`, or `Any` is provided, returns `None` safely.
-- Member Exclusion (`exclude`): Converts `exclude` into a set and filters candidate members 
-  out of `list(enum_type)`.
-- Fast-path Validation: Verifies that `enum_type` is a non-empty `Enum` class, that `exclude` items belong 
-  to the given Enum class, and that not all members are excluded (preventing empty candidate selection).
+- Required Parameter: `enum_type` has no default. A default could only be the base `Enum`, which has no members
+  and cannot produce a value.
+- No Silent Fallback: The bare `Enum`, `EnumType` and `Any` are not special-cased any more. They reach the
+  validations and raise (`RANDOMIZE_ENUM_EMPTY_ERROR`, `RANDOMIZE_TYPE_ORIGIN_ERROR`), because returning `None` instead of a member
+  would put wrong data into a result without any error.
+- Fast-path Validation: Verifies a class, an Enum subclass with at least one member, and a valid `exclude`.
+- One-shot Iterables: `exclude` is turned into a tuple first, so a generator or an iterator is not used up by the
+  validations before the exclusion is applied.
+- Exclusion & Selection: Candidates are the members that are not excluded, one is drawn with `random.choice`.
 
 ## Default Values & Edge Cases
-- Default: `enum_type = Enum`, `exclude = None`.
-- Full Exclusion Protection: Explicitly validates that `len(enum_type) > len(set(exclude))`, raising an 
-  error if all members are excluded.
-- IntEnum / StrEnum Support: Compatible with standard `Enum` subclasses as well as `IntEnum`, `StrEnum`, 
-  and custom enum implementations.
+- Default: `exclude = None`.
+- Excluding every member: Raises, because no candidate would remain.
+- Inside collections: `list[Color]` works, because the collections call `randomize(Color)`, which binds the class.
 """

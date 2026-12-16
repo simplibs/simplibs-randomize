@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import (
@@ -25,9 +26,7 @@ from simplibs.randomize.exceptions import RandomizeError
         100,
     ],
 )
-def test_valid_value(subtests, valid_value) -> None:
-    """Test happy path for positive integer name_length values."""
-
+def test_valid_value(subtests: Any, valid_value: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_name_length_is_positive,
@@ -49,9 +48,7 @@ def test_valid_value(subtests, valid_value) -> None:
         -100,
     ],
 )
-def test_invalid_value(subtests, invalid_value) -> None:
-    """Test that non-positive name_length values raise RandomizeError."""
-
+def test_invalid_value(subtests: Any, invalid_value: Any) -> None:
     assert_exception_function(
         subtests,
         validate_name_length_is_positive,
@@ -59,7 +56,7 @@ def test_invalid_value(subtests, invalid_value) -> None:
         invalid_params=(invalid_value,),
         exception_type=RandomizeError,
 
-        error_name="PARAMETER OUT OF BOUNDS",
+        error_name="RANDOMIZE_PARAM_BOUNDS_ERROR",
         label="name_length",
         value=invalid_value,
         problem=f"The name_length value {invalid_value} must be greater than 0.",

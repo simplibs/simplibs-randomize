@@ -11,8 +11,7 @@ def dummy_generator_global(type_hint=None):
     return "global_registry_dummy"
 
 
-def test_local_registry_initialization_and_repr():
-    """Verifies LocalRegistry initializes empty local dicts, links global state, and formats __repr__ correctly."""
+def test_local_registry_initialization_and_repr() -> None:
     registry = LocalRegistry()
 
     assert isinstance(registry._local_user_randomizers, dict)
@@ -31,8 +30,7 @@ def test_local_registry_initialization_and_repr():
     assert f"defaults_count={len(registry._default_randomizers)}" in repr_str
 
 
-def test_local_registry_isolation_and_cascade_precedence():
-    """Verifies 3-tier resolution precedence (local -> global -> defaults) and local write isolation."""
+def test_local_registry_isolation_and_cascade_precedence() -> None:
     registry = LocalRegistry()
 
     class LocalOnlyType: pass
@@ -76,8 +74,7 @@ def test_local_registry_isolation_and_cascade_precedence():
             del RANDOMIZERS._user_randomizers[LocalOnlyType]
 
 
-def test_local_registry_subclass_cascade_search():
-    """Verifies cascading subclass search across local and global subclass indices."""
+def test_local_registry_subclass_cascade_search() -> None:
     registry = LocalRegistry()
 
     class GlobalBase:
@@ -109,8 +106,7 @@ def test_local_registry_subclass_cascade_search():
             del RANDOMIZERS._user_randomizers[GlobalBase]
 
 
-def test_local_registry_contextual_api_and_reset():
-    """Verifies context manager protocol, context-bound execution, and local clear/reset methods."""
+def test_local_registry_contextual_api_and_reset() -> None:
     registry = LocalRegistry()
 
     class CustomType: pass

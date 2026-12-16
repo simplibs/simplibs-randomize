@@ -2,11 +2,6 @@
 from .value_type_name import value_type_name
 
 
-__all__ = [
-    "value_type_name",
-]
-
-
 _DESIGN_NOTES = """
 # Randomizer Decorator Tool Package
 

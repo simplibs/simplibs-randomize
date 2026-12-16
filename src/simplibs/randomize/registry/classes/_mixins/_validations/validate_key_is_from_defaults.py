@@ -12,7 +12,7 @@ def validate_key_is_from_defaults(
     if key in RANDOMIZERS.get_default_keys():
 
         raise RandomizeError(
-            error_name="CANNOT DELETE DEFAULT RANDOMIZER",
+            error_name="RANDOMIZE_REGISTRY_DELETE_DEFAULT_ERROR",
             label="key",
             value=key,
             problem=f"The key '{key}' belongs to built-in default randomizers and cannot be deleted.",
@@ -38,4 +38,7 @@ _DESIGN_NOTES = """
 
 1. **Default Check:** Evaluates whether the incoming `key` exists within the registry's default randomizers container.
 2. **Structured Raising:** If found in defaults, instantiates and raises a comprehensive `RandomizeError` wrapping a `KeyError` with clear instructions on how to override instead of deleting.
+
+## Lazy Import
+- `RANDOMIZERS` is imported inside the function: the singleton is built from the registry classes that use this validation, so a top-level import would be circular.
 """

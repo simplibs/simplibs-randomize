@@ -27,9 +27,7 @@ from simplibs.randomize.exceptions import RandomizeError
         Dict,
     ],
 )
-def test_valid_values(subtests, dict_type) -> None:
-    """Test happy path when dict_type has dict as its origin."""
-
+def test_valid_values(subtests: Any, dict_type: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_dict_type_origin,
@@ -53,9 +51,7 @@ def test_valid_values(subtests, dict_type) -> None:
         str,
     ],
 )
-def test_invalid_values(subtests, dict_type) -> None:
-    """Test that dict_type without dict origin raises RandomizeError."""
-
+def test_invalid_values(subtests: Any, dict_type: Any) -> None:
     assert_exception_function(
         subtests,
         validate_dict_type_origin,
@@ -63,7 +59,7 @@ def test_invalid_values(subtests, dict_type) -> None:
         invalid_params=(dict_type,),
         exception_type=RandomizeError,
 
-        error_name="INVALID TARGET TYPE",
+        error_name="RANDOMIZE_TYPE_ORIGIN_ERROR",
         label="dict_type",
         value=dict_type,
         problem="The dict_type origin is not 'dict'.",

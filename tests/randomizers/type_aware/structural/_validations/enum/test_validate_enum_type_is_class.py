@@ -30,9 +30,7 @@ class SampleEnum(Enum):
         Enum,
     ],
 )
-def test_valid_values(subtests, enum_type) -> None:
-    """Test happy path when enum_type is a class."""
-
+def test_valid_values(subtests: Any, enum_type: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_enum_type_is_class,
@@ -55,9 +53,7 @@ def test_valid_values(subtests, enum_type) -> None:
         {},
     ],
 )
-def test_invalid_values(subtests, enum_type) -> None:
-    """Test that non-class enum_type raises RandomizeError."""
-
+def test_invalid_values(subtests: Any, enum_type: Any) -> None:
     assert_exception_function(
         subtests,
         validate_enum_type_is_class,
@@ -65,7 +61,7 @@ def test_invalid_values(subtests, enum_type) -> None:
         invalid_params=(enum_type,),
         exception_type=RandomizeError,
 
-        error_name="INVALID PARAMETER TYPE",
+        error_name="RANDOMIZE_PARAM_TYPE_ERROR",
         label="enum_type",
         value=enum_type,
         problem="The enum_type parameter is not a class.",

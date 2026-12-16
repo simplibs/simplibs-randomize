@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import (
@@ -26,9 +27,7 @@ from simplibs.randomize.exceptions import RandomizeError
         -100,
     ],
 )
-def test_valid_value(subtests, valid_value) -> None:
-    """Test happy path for valid non-positive exponent values."""
-
+def test_valid_value(subtests: Any, valid_value: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_exponent_is_non_positive,
@@ -49,9 +48,7 @@ def test_valid_value(subtests, valid_value) -> None:
         10,
     ],
 )
-def test_invalid_value(subtests, invalid_value) -> None:
-    """Test that positive exponent values raise RandomizeError."""
-
+def test_invalid_value(subtests: Any, invalid_value: Any) -> None:
     assert_exception_function(
         subtests,
         validate_exponent_is_non_positive,
@@ -59,7 +56,7 @@ def test_invalid_value(subtests, invalid_value) -> None:
         invalid_params=(invalid_value,),
         exception_type=RandomizeError,
 
-        error_name="PARAMETER OUT OF BOUNDS",
+        error_name="RANDOMIZE_PARAM_BOUNDS_ERROR",
         label="exponent",
         value=invalid_value,
         problem=f"The exponent value {invalid_value} cannot be positive.",

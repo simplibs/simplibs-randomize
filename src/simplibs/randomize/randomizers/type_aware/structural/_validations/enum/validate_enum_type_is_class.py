@@ -12,7 +12,7 @@ def validate_enum_type_is_class(
         return
 
     raise RandomizeError(
-        error_name="INVALID PARAMETER TYPE",
+        error_name="RANDOMIZE_PARAM_TYPE_ERROR",
         label="enum_type",
         value=enum_type,
         problem="The enum_type parameter is not a class.",

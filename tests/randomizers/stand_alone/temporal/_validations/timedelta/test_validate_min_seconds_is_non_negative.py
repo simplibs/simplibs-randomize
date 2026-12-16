@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import (
@@ -25,9 +26,7 @@ from simplibs.randomize.exceptions import RandomizeError
         86400,
     ],
 )
-def test_valid_values(subtests, min_seconds) -> None:
-    """Test happy path when min_seconds is non-negative."""
-
+def test_valid_values(subtests: Any, min_seconds: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_min_seconds_is_non_negative,
@@ -48,9 +47,7 @@ def test_valid_values(subtests, min_seconds) -> None:
         -86400,
     ],
 )
-def test_invalid_values(subtests, min_seconds) -> None:
-    """Test that negative min_seconds raises RandomizeError."""
-
+def test_invalid_values(subtests: Any, min_seconds: Any) -> None:
     assert_exception_function(
         subtests,
         validate_min_seconds_is_non_negative,
@@ -58,7 +55,7 @@ def test_invalid_values(subtests, min_seconds) -> None:
         invalid_params=(min_seconds,),
         exception_type=RandomizeError,
 
-        error_name="PARAMETER OUT OF BOUNDS",
+        error_name="RANDOMIZE_PARAM_BOUNDS_ERROR",
         label="min_seconds",
         value=min_seconds,
         problem=f"The min_seconds value {min_seconds} cannot be negative.",

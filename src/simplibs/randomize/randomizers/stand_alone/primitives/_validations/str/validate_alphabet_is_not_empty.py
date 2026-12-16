@@ -11,7 +11,7 @@ def validate_alphabet_is_not_empty(
         return
 
     raise RandomizeError(
-        error_name="EMPTY ALPHABET",
+        error_name="RANDOMIZE_STR_EMPTY_ALPHABET_ERROR",
         label="alphabet",
         value=alphabet,
         problem="The alphabet string cannot be empty.",

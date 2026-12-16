@@ -11,7 +11,7 @@ def validate_extension_starts_with_dot(
         return
 
     raise RandomizeError(
-        error_name="INVALID EXTENSION FORMAT",
+        error_name="RANDOMIZE_PATH_EXTENSION_ERROR",
         label="extension",
         value=extension,
         problem=f"Extension '{extension}' does not start with a dot ('.').",

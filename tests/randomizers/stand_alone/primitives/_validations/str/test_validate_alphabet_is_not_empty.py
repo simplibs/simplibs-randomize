@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import (
@@ -25,9 +26,7 @@ from simplibs.randomize.exceptions import RandomizeError
         " ",
     ],
 )
-def test_valid_value(subtests, valid_value) -> None:
-    """Test happy path for non-empty alphabet strings."""
-
+def test_valid_value(subtests: Any, valid_value: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_alphabet_is_not_empty,
@@ -46,9 +45,7 @@ def test_valid_value(subtests, valid_value) -> None:
         "",
     ],
 )
-def test_invalid_value(subtests, invalid_value) -> None:
-    """Test that empty alphabet string raises RandomizeError."""
-
+def test_invalid_value(subtests: Any, invalid_value: Any) -> None:
     assert_exception_function(
         subtests,
         validate_alphabet_is_not_empty,
@@ -56,7 +53,7 @@ def test_invalid_value(subtests, invalid_value) -> None:
         invalid_params=(invalid_value,),
         exception_type=RandomizeError,
 
-        error_name="EMPTY ALPHABET",
+        error_name="RANDOMIZE_STR_EMPTY_ALPHABET_ERROR",
         label="alphabet",
         value=invalid_value,
         problem="The alphabet string cannot be empty.",

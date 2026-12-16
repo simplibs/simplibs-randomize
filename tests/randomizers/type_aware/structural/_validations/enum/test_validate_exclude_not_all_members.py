@@ -1,6 +1,6 @@
 import pytest
 from enum import Enum
-from typing import Optional, Iterable
+from typing import Optional, Iterable, Any
 # Test tools
 from simplibs.exception.testing import (
     assert_function_valid_input,
@@ -34,9 +34,7 @@ class Color(Enum):
         (Color, [Color.RED, Color.BLUE]),
     ],
 )
-def test_valid_values(subtests, enum_type, exclude) -> None:
-    """Test happy path when not all enum members are excluded or exclude is None."""
-
+def test_valid_values(subtests: Any, enum_type: Any, exclude: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_exclude_not_all_members,
@@ -56,9 +54,7 @@ def test_valid_values(subtests, enum_type, exclude) -> None:
         (Color, {Color.RED, Color.BLUE, Color.GREEN}, [Color.BLUE, Color.GREEN, Color.RED]),
     ],
 )
-def test_invalid_values(subtests, enum_type, exclude, expected_value) -> None:
-    """Test that excluding all enum members raises RandomizeError."""
-
+def test_invalid_values(subtests: Any, enum_type: Any, exclude: Any, expected_value: Any) -> None:
     assert_exception_function(
         subtests,
         validate_exclude_not_all_members,
@@ -66,7 +62,7 @@ def test_invalid_values(subtests, enum_type, exclude, expected_value) -> None:
         invalid_params=(enum_type, exclude),
         exception_type=RandomizeError,
 
-        error_name="NO AVAILABLE MEMBERS",
+        error_name="RANDOMIZE_ENUM_NO_MEMBERS_LEFT_ERROR",
         label="exclude",
         value=expected_value,
         problem="All Enum members are excluded; no candidates remain.",

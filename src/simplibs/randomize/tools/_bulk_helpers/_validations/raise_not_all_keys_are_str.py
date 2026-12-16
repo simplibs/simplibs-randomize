@@ -1,12 +1,12 @@
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, NoReturn
 # Outers
 from ....exceptions import RandomizeError
 
 
 def raise_not_all_keys_are_str(
     item: Any,
-) -> None:
+) -> NoReturn:
     """Raises an exception indicating that not all keys in the kwargs mapping are of type str.
 
     Args:
@@ -25,7 +25,7 @@ def raise_not_all_keys_are_str(
 
     # 2. Raise a structured exception
     raise RandomizeError(
-        error_name="INVALID KWARGS KEY TYPE IN BULK SPECIFICATION",
+        error_name="RANDOMIZE_BULK_KWARGS_KEY_ERROR",
         label="item",
         value=item,
         problem=(

@@ -20,8 +20,7 @@ class DummyKwargsMapping(Mapping):
         return len(self._data)
 
 
-def test_extract_standalone_type():
-    """Verifies that a standalone type hint is normalized into (type, {})."""
+def test_extract_standalone_type() -> None:
     item = int
     value_type, kwargs = _extract_type_and_kwargs(item)
 
@@ -29,8 +28,7 @@ def test_extract_standalone_type():
     assert kwargs == {}
 
 
-def test_extract_tuple_with_dict():
-    """Verifies that a 2-tuple containing a standard dictionary of kwargs is correctly unpacked."""
+def test_extract_tuple_with_dict() -> None:
     item = (str, {"min_length": 5, "max_length": 10})
     value_type, kwargs = _extract_type_and_kwargs(item)
 
@@ -38,8 +36,7 @@ def test_extract_tuple_with_dict():
     assert kwargs == {"min_length": 5, "max_length": 10}
 
 
-def test_extract_tuple_with_mapping_wrapper():
-    """Verifies that a 2-tuple containing a semantic Mapping wrapper (like Kwargs) is supported."""
+def test_extract_tuple_with_mapping_wrapper() -> None:
     mapping_obj = DummyKwargsMapping({"val": 123})
     item = (float, mapping_obj)
     value_type, kwargs = _extract_type_and_kwargs(item)
@@ -49,8 +46,7 @@ def test_extract_tuple_with_mapping_wrapper():
     assert kwargs["val"] == 123
 
 
-def test_extract_invalid_non_string_kwargs_keys_raises_error():
-    """Verifies that non-string keys in the kwargs mapping raise the unified RandomizeError."""
+def test_extract_invalid_non_string_kwargs_keys_raises_error() -> None:
     # Invalid tuple where a keyword argument key is an integer instead of a string
     item = (int, {123: "invalid_key_type"})
 
@@ -60,8 +56,7 @@ def test_extract_invalid_non_string_kwargs_keys_raises_error():
     assert isinstance(exc_info.value, RandomizeError)
 
 
-def test_extract_tuple_not_matching_kwargs_format_falls_back():
-    """Verifies that tuples not matching the 2-element (type, mapping) shape are treated safely as standalone items."""
+def test_extract_tuple_not_matching_kwargs_format_falls_back() -> None:
     # A tuple with 3 elements, or 2 elements where the second is NOT a mapping
     item = (int, str, float)
     value_type, kwargs = _extract_type_and_kwargs(item)

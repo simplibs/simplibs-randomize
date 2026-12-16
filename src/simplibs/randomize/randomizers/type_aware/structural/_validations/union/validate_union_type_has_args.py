@@ -12,12 +12,13 @@ def validate_union_type_has_args(
         return
 
     raise RandomizeError(
-        error_name="EMPTY UNION",
+        error_name="RANDOMIZE_UNION_EMPTY_ERROR",
         label="union_type",
         value=union_type,
         problem="The union_type does not define any type arguments.",
         expected="A Union with at least one type.",
         how_to_fix=(
+            "Pass a parameterized Union, not the bare Union, which has no variants.",
             "Provide a Union type with one or more types.",
             "Example: int | str",
         ),

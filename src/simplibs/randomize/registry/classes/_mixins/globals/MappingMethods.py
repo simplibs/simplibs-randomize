@@ -30,6 +30,10 @@ class MappingMethods:
     ) -> V:
         """Removes a local override and returns its value.
 
+        Only overrides can be popped. A key that belongs to the built-in defaults is not an override,
+        so popping it behaves like popping a missing key: without `default` it raises, with `default`
+        the default is returned and nothing is removed.
+
         Args:
             key: Target key to pop from the registry.
             default: Optional fallback value if the key is missing.

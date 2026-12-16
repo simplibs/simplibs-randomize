@@ -16,17 +16,14 @@ def randomize_date(
     """
     Generates a random calendar date within a specified range.
 
-    Parameters:
-        start (date, optional):
-            Earliest allowable date (inclusive).
+    Args:
+        start: Earliest allowable date (inclusive).
             Defaults to date(2020, 1, 1).
-        end (date, optional):
-            Latest allowable date (inclusive).
+        end: Latest allowable date (inclusive).
             Defaults to date(2025, 12, 31).
 
     Returns:
-        date:
-            Random date object from the interval [start, end].
+        Random date object from the interval [start, end].
     """
 
     # 1. Validations

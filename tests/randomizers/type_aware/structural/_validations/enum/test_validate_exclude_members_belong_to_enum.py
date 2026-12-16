@@ -1,6 +1,6 @@
 import pytest
 from enum import Enum
-from typing import Optional, Iterable
+from typing import Optional, Iterable, Any
 # Test tools
 from simplibs.exception.testing import (
     assert_function_valid_input,
@@ -38,9 +38,7 @@ class Size(Enum):
         (Color, [Color.RED, Color.BLUE]),
     ],
 )
-def test_valid_values(subtests, enum_type, exclude) -> None:
-    """Test happy path when exclude members belong to enum_type or are None."""
-
+def test_valid_values(subtests: Any, enum_type: Any, exclude: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_exclude_members_belong_to_enum,
@@ -61,9 +59,7 @@ def test_valid_values(subtests, enum_type, exclude) -> None:
         (Color, ["RED"], "RED"),
     ],
 )
-def test_invalid_values(subtests, enum_type, exclude, invalid_item) -> None:
-    """Test that exclude members not belonging to enum_type raise RandomizeError."""
-
+def test_invalid_values(subtests: Any, enum_type: Any, exclude: Any, invalid_item: Any) -> None:
     assert_exception_function(
         subtests,
         validate_exclude_members_belong_to_enum,
@@ -71,7 +67,7 @@ def test_invalid_values(subtests, enum_type, exclude, invalid_item) -> None:
         invalid_params=(enum_type, exclude),
         exception_type=RandomizeError,
 
-        error_name="INVALID ENUM MEMBER",
+        error_name="RANDOMIZE_ENUM_INVALID_MEMBER_ERROR",
         label="exclude",
         value=invalid_item,
         problem="The exclude list contains a value not belonging to enum_type.",

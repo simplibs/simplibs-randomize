@@ -12,7 +12,7 @@ def validate_max_seconds_is_int(
         return
 
     raise RandomizeError(
-        error_name="INVALID PARAMETER TYPE",
+        error_name="RANDOMIZE_PARAM_TYPE_ERROR",
         label="max_seconds",
         value=max_seconds,
         problem=f"Expected an int, but received {type(max_seconds).__name__}.",

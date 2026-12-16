@@ -50,4 +50,7 @@ _DESIGN_NOTES = """
      Returns the raw generator callable or `None`. Note that `kwargs` are omitted in this mode since no function call occurs.
    - **Value Generation Mode (`get_randomizers=False`):** Delegates directly to `randomize(value_type, **kwargs)`, 
      executing dynamic parameter injection and returning the generated random value.
+
+## Lazy Import
+- `get_randomizer` and `randomize` are imported inside the function: both import `tools`, so top-level imports from `tools` would be circular.
 """

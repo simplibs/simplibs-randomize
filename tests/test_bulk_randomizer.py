@@ -7,8 +7,7 @@ def dummy_generator_prefix(type_hint=None, prefix="val"):
     return f"{prefix}_gen"
 
 
-def test_bulk_randomizer_positional_values():
-    """Verifies bulk_randomizer returns a tuple of generated values for multiple positional arguments."""
+def test_bulk_randomizer_positional_values() -> None:
     class TypeA: pass
     class TypeB: pass
 
@@ -33,8 +32,7 @@ def test_bulk_randomizer_positional_values():
                 del RANDOMIZERS._user_randomizers[t]
 
 
-def test_bulk_randomizer_dictionary_values():
-    """Verifies bulk_randomizer returns a dictionary preserving keys when a single dict argument is passed."""
+def test_bulk_randomizer_dictionary_values() -> None:
     class TypeX: pass
 
     try:
@@ -56,8 +54,7 @@ def test_bulk_randomizer_dictionary_values():
             del RANDOMIZERS._user_randomizers[TypeX]
 
 
-def test_bulk_randomizer_get_randomizers_mode():
-    """Verifies bulk_randomizer returns raw callables when get_randomizers=True for both tuples and dicts."""
+def test_bulk_randomizer_get_randomizers_mode() -> None:
     class TypeC: pass
 
     try:

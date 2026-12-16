@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 from enum import Enum
 # Test tools
@@ -29,9 +30,7 @@ class SampleEnum(Enum):
         Enum,
     ],
 )
-def test_valid_values(subtests, enum_type) -> None:
-    """Test happy path when enum_type is an Enum subclass."""
-
+def test_valid_values(subtests: Any, enum_type: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_enum_type_is_enum,
@@ -53,9 +52,7 @@ def test_valid_values(subtests, enum_type) -> None:
         list,
     ],
 )
-def test_invalid_values(subtests, enum_type) -> None:
-    """Test that non-Enum class raises RandomizeError."""
-
+def test_invalid_values(subtests: Any, enum_type: Any) -> None:
     assert_exception_function(
         subtests,
         validate_enum_type_is_enum,
@@ -63,7 +60,7 @@ def test_invalid_values(subtests, enum_type) -> None:
         invalid_params=(enum_type,),
         exception_type=RandomizeError,
 
-        error_name="INVALID TARGET TYPE",
+        error_name="RANDOMIZE_TYPE_ORIGIN_ERROR",
         label="enum_type",
         value=enum_type,
         problem="The enum_type is not an Enum subclass.",

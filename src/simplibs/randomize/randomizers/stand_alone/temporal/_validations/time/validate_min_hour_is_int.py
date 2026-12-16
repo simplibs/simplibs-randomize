@@ -12,7 +12,7 @@ def validate_min_hour_is_int(
         return
 
     raise RandomizeError(
-        error_name="INVALID PARAMETER TYPE",
+        error_name="RANDOMIZE_PARAM_TYPE_ERROR",
         label="min_hour",
         value=min_hour,
         problem=f"Expected an int, but received {type(min_hour).__name__}.",

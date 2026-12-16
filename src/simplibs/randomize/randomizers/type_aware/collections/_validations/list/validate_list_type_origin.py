@@ -12,7 +12,7 @@ def validate_list_type_origin(
         return
 
     raise RandomizeError(
-        error_name="INVALID TARGET TYPE",
+        error_name="RANDOMIZE_TYPE_ORIGIN_ERROR",
         label="list_type",
         value=list_type,
         problem="The list_type origin is not 'list'.",

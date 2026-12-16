@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import (
@@ -26,9 +27,7 @@ from simplibs.randomize.exceptions import RandomizeError
         0.9999,
     ],
 )
-def test_valid_value(subtests, valid_value) -> None:
-    """Test happy path for valid probability values within [0.0, 1.0]."""
-
+def test_valid_value(subtests: Any, valid_value: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_true_probability_in_range,
@@ -51,8 +50,7 @@ def test_valid_value(subtests, valid_value) -> None:
         100.0,
     ],
 )
-def test_invalid_value(subtests, invalid_value) -> None:
-    """Test that invalid probability values outside [0.0, 1.0] raise RandomizeError."""
+def test_invalid_value(subtests: Any, invalid_value: Any) -> None:
     assert_exception_function(
         subtests,
         validate_true_probability_in_range,
@@ -60,7 +58,7 @@ def test_invalid_value(subtests, invalid_value) -> None:
         invalid_params=(invalid_value,),
         exception_type=RandomizeError,
 
-        error_name="PARAMETER OUT OF BOUNDS",
+        error_name="RANDOMIZE_PARAM_BOUNDS_ERROR",
         label="true_probability",
         value=invalid_value,
         problem=f"Probability value {invalid_value} is outside the allowed range [0.0, 1.0].",

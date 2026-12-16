@@ -12,7 +12,7 @@ def validate_min_seconds_le_max_seconds(
         return
 
     raise RandomizeError(
-        error_name="INVALID RANGE",
+        error_name="RANDOMIZE_PARAM_RANGE_ERROR",
         label="min_seconds vs max_seconds",
         value=(min_seconds, max_seconds),
         problem=f"min_seconds ({min_seconds}) is greater than max_seconds ({max_seconds}).",

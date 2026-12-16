@@ -12,7 +12,7 @@ def validate_exponent_is_int(
         return
 
     raise RandomizeError(
-        error_name="INVALID PARAMETER TYPE",
+        error_name="RANDOMIZE_PARAM_TYPE_ERROR",
         label="exponent",
         value=exponent,
         problem=f"Expected an int, but received {type(exponent).__name__}.",

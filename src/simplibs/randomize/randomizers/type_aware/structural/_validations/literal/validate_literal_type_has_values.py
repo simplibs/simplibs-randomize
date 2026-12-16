@@ -12,12 +12,13 @@ def validate_literal_type_has_values(
         return
 
     raise RandomizeError(
-        error_name="EMPTY LITERAL",
+        error_name="RANDOMIZE_LITERAL_EMPTY_ERROR",
         label="literal_type",
         value=literal_type,
         problem="The literal_type does not define any values.",
         expected="A Literal with at least one value.",
         how_to_fix=(
+            "Pass a parameterized Literal, not the bare Literal, which lists no values.",
             "Provide a Literal type with one or more values.",
             "Example: Literal[1]",
             "Example: Literal['A', 'B']",

@@ -22,9 +22,7 @@ from simplibs.randomize.exceptions import RandomizeError
         123,
     ],
 )
-def test_raise_key_not_found(subtests, key) -> None:
-    """Test that missing keys raise RandomizeError with correct registry context and remediation advice."""
-
+def test_raise_key_not_found(subtests: Any, key: Any) -> None:
     assert_exception_function(
         subtests,
         raise_key_not_found,
@@ -32,7 +30,7 @@ def test_raise_key_not_found(subtests, key) -> None:
         invalid_params=(key,),
         exception_type=RandomizeError,
 
-        error_name="REGISTRY KEY NOT FOUND",
+        error_name="RANDOMIZE_REGISTRY_KEY_NOT_FOUND_ERROR",
         label="key",
         value=key,
         problem=f"The key '{key}' was not found in the registry overrides or defaults.",

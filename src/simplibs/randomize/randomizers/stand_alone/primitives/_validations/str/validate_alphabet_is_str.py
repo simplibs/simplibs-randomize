@@ -12,7 +12,7 @@ def validate_alphabet_is_str(
         return
 
     raise RandomizeError(
-        error_name="INVALID PARAMETER TYPE",
+        error_name="RANDOMIZE_PARAM_TYPE_ERROR",
         label="alphabet",
         value=alphabet,
         problem=f"Expected a str, but received {type(alphabet).__name__}.",

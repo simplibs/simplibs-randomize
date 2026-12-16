@@ -12,7 +12,7 @@ def validate_enum_type_is_enum(
         return
 
     raise RandomizeError(
-        error_name="INVALID TARGET TYPE",
+        error_name="RANDOMIZE_TYPE_ORIGIN_ERROR",
         label="enum_type",
         value=enum_type,
         problem="The enum_type is not an Enum subclass.",

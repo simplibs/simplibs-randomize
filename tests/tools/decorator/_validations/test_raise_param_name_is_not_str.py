@@ -29,9 +29,7 @@ def dummy_func():
         ["name"], # list
     ],
 )
-def test_raise_param_name_is_not_str(subtests, invalid_param_name) -> None:
-    """Test that non-string parameter names passed to @value_type_name raise RandomizeError."""
-
+def test_raise_param_name_is_not_str(subtests: Any, invalid_param_name: Any) -> None:
     func_name = "dummy_func"
 
     assert_exception_function(
@@ -41,7 +39,7 @@ def test_raise_param_name_is_not_str(subtests, invalid_param_name) -> None:
         invalid_params=(invalid_param_name, dummy_func),
         exception_type=RandomizeError,
 
-        error_name="INVALID DECORATOR PARAMETER TYPE",
+        error_name="RANDOMIZE_DECORATOR_PARAM_ERROR",
         label="param_name",
         value=invalid_param_name,
         problem=f"Expected a str for @value_type_name, but received {type(invalid_param_name).__name__}.",

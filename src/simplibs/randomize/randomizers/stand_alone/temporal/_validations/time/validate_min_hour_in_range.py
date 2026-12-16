@@ -11,7 +11,7 @@ def validate_min_hour_in_range(
         return
 
     raise RandomizeError(
-        error_name="PARAMETER OUT OF BOUNDS",
+        error_name="RANDOMIZE_PARAM_BOUNDS_ERROR",
         label="min_hour",
         value=min_hour,
         problem=f"The min_hour value {min_hour} is outside the allowed range [0, 23].",

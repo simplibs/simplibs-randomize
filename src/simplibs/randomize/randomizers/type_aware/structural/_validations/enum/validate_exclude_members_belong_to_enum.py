@@ -16,7 +16,7 @@ def validate_exclude_members_belong_to_enum(
     for item in exclude:
         if not isinstance(item, enum_type):
             raise RandomizeError(
-                error_name="INVALID ENUM MEMBER",
+                error_name="RANDOMIZE_ENUM_INVALID_MEMBER_ERROR",
                 label="exclude",
                 value=item,
                 problem="The exclude list contains a value not belonging to enum_type.",

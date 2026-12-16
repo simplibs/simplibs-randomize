@@ -12,12 +12,13 @@ def validate_enum_type_has_members(
         return
 
     raise RandomizeError(
-        error_name="EMPTY ENUM",
+        error_name="RANDOMIZE_ENUM_EMPTY_ERROR",
         label="enum_type",
         value=enum_type,
         problem="The enum_type does not define any members.",
         expected="An Enum with at least one member.",
         how_to_fix=(
+            "Pass a concrete Enum subclass, not the base class Enum, which has no members.",
             "Add at least one member to the Enum.",
             "Example:",
             "    class Color(Enum):",

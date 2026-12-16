@@ -1,4 +1,4 @@
-# Inners (Singleton & Aliases)
+# Inners
 from .RANDOMIZERS import (
     RANDOMIZERS,
     add_randomizer,
@@ -8,27 +8,9 @@ from .RANDOMIZERS import (
     reset_randomizers,
     subclass_search,
 )
-
-# Inners (Classes)
 from .classes.RegistryBase import RegistryBase
 from .classes.RandomizersRegistry import RandomizersRegistry
 from .classes.LocalRegistry import LocalRegistry
-
-
-__all__ = [
-    # Singleton & Functional Aliases
-    "RANDOMIZERS",
-    "add_randomizer",
-    "add_randomizers",
-    "remove_randomizer",
-    "remove_randomizers",
-    "reset_randomizers",
-    "subclass_search",
-    # Classes
-    "RegistryBase",
-    "RandomizersRegistry",
-    "LocalRegistry",
-]
 
 
 _DESIGN_NOTES = """

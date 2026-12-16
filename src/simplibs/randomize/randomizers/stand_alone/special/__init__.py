@@ -11,12 +11,6 @@ ALL_SPECIAL = MappingProxyType({
     UUID: randomize_uuid,
 })
 
-__all__ = [
-    "ALL_SPECIAL",
-    "randomize_path",
-    "randomize_uuid",
-]
-
 
 _DESIGN_NOTES = """
 # Special Stand-Alone Randomizers Sub-Package

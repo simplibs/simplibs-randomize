@@ -5,6 +5,7 @@ from collections.abc import (
     Mapping,
     ValuesView,
 )
+from contextvars import ContextVar
 from typing import Any, Protocol, TypeVar, runtime_checkable, Self
 
 K = TypeVar("K")
@@ -23,7 +24,7 @@ class RegistryBaseProtocol(Protocol[K, V]):
     # ------------------------------------------------------------------
 
     _default_randomizers: Mapping[K, V]
-    _context_tokens: list = []
+    _context_frames: ContextVar[list]
 
     # ------------------------------------------------------------------
     # Mapping / MutableMapping Interface (Core)

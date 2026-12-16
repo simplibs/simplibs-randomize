@@ -12,7 +12,7 @@ def validate_tuple_type_origin(
         return
 
     raise RandomizeError(
-        error_name="INVALID TARGET TYPE",
+        error_name="RANDOMIZE_TYPE_ORIGIN_ERROR",
         label="tuple_type",
         value=tuple_type,
         problem="The tuple_type origin is not 'tuple'.",

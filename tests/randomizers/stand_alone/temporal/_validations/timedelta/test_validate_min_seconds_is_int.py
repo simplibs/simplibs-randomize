@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import (
@@ -25,9 +26,7 @@ from simplibs.randomize.exceptions import RandomizeError
         86400,
     ],
 )
-def test_valid_values(subtests, min_seconds) -> None:
-    """Test happy path when min_seconds is an integer."""
-
+def test_valid_values(subtests: Any, min_seconds: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_min_seconds_is_int,
@@ -50,9 +49,7 @@ def test_valid_values(subtests, min_seconds) -> None:
         [0],
     ],
 )
-def test_invalid_values(subtests, min_seconds) -> None:
-    """Test that non-integer min_seconds raises RandomizeError."""
-
+def test_invalid_values(subtests: Any, min_seconds: Any) -> None:
     assert_exception_function(
         subtests,
         validate_min_seconds_is_int,
@@ -60,7 +57,7 @@ def test_invalid_values(subtests, min_seconds) -> None:
         invalid_params=(min_seconds,),
         exception_type=RandomizeError,
 
-        error_name="INVALID PARAMETER TYPE",
+        error_name="RANDOMIZE_PARAM_TYPE_ERROR",
         label="min_seconds",
         value=min_seconds,
         problem=f"Expected an int, but received {type(min_seconds).__name__}.",

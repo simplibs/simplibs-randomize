@@ -89,7 +89,6 @@ class MappingDunders:
         if key in self._default_randomizers:
             return self._default_randomizers[key]
         raise_key_not_found(key)
-        return None
 
     def __contains__(
         self: "LocalRegistryProtocol",

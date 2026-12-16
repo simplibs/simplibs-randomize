@@ -11,7 +11,7 @@ def validate_ndigits_is_non_negative(
         return
 
     raise RandomizeError(
-        error_name="PARAMETER OUT OF BOUNDS",
+        error_name="RANDOMIZE_PARAM_BOUNDS_ERROR",
         label="ndigits",
         value=ndigits,
         problem=f"The ndigits value {ndigits} cannot be negative.",

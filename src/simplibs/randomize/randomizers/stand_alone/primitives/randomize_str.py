@@ -1,7 +1,7 @@
 import random
 import string
 # Outers
-from ..._common_validations import (
+from ..._validations import (
     validate_min_length_is_int,
     validate_max_length_is_int,
     validate_min_length_is_non_negative,
@@ -24,20 +24,16 @@ def randomize_str(
     """
     Generates a random text string.
 
-    Parameters:
-        min_length (int, optional):
-            Minimum string length.
+    Args:
+        min_length: Minimum string length.
             Defaults to 5.
-        max_length (int, optional):
-            Maximum string length.
+        max_length: Maximum string length.
             Defaults to 15.
-        alphabet (str, optional):
-            Set of characters used to build the string.
+        alphabet: Set of characters used to build the string.
             Defaults to ascii_letters + digits.
 
     Returns:
-        str:
-            Random string with length between min_length and max_length.
+        Random string with length between min_length and max_length.
     """
 
     # 1. Validations

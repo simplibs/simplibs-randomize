@@ -1,17 +1,17 @@
-from typing import Any
+from typing import Any, NoReturn
 # Outers
 from ...exceptions import RandomizeError
 
 
 def raise_randomizer_not_found(
     value_type: Any,
-) -> None:
+) -> NoReturn:
     """Raises an exception indicating that no randomizer was found for the specified type."""
 
     type_name = getattr(value_type, "__name__", str(value_type))
 
     raise RandomizeError(
-        error_name="RANDOMIZER_NOT_FOUND",
+        error_name="RANDOMIZE_RESOLVE_NOT_FOUND_ERROR",
         exception=KeyError,
         label="value_type",
         value=value_type,

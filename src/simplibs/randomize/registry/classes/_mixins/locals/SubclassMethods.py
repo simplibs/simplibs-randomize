@@ -27,7 +27,9 @@ class SubclassMethods:
     ) -> V | None:
         """Looks up a randomizer registered for a base class of `value_type`.
 
-        Searches local subclass indices first, then falls back to global subclass indices.
+        The nearest base class in the method resolution order wins. A local registration overrides
+        a global one only for the same class; a nearer global base is not overridden by a more distant
+        local base.
 
         Args:
             value_type: Target class or type to check against registered base classes.
@@ -38,12 +40,18 @@ class SubclassMethods:
         if not isinstance(value_type, type):
             return None
 
-        # Local subclasses search
+        # 1. The nearest registered base class in the MRO wins; on the same class, local beats global
+        for base_type in value_type.__mro__:
+            if base_type in self._local_subclass_index:
+                return self._local_subclass_index[base_type]
+            if base_type in self._global_subclass_index:
+                return self._global_subclass_index[base_type]
+
+        # 2. Virtual subclasses (ABC.register) are not part of the MRO: local first, then global
         for base_type, randomizer in self._local_subclass_index.items():
             if issubclass(value_type, base_type):
                 return randomizer
 
-        # Global subclasses search
         for base_type, randomizer in self._global_subclass_index.items():
             if issubclass(value_type, base_type):
                 return randomizer
@@ -67,6 +75,10 @@ _DESIGN_NOTES = """
   and transparently cascading into global subclass mappings if no local match is found.
 
 ## Design & Implementation Details
-- **Strict Ordering:** Prioritizes local subclass definitions over global ones, ensuring local modifications take precedence.
+- **Nearest Base Wins:** Walks `value_type.__mro__` from the class itself towards `object`. For every class the local index is
+  checked first and the global index second. Specificity decides first and the layer only breaks a tie on the same class:
+  a local `Animal` does not override a global `Dog` for a `Puppy(Dog)`, but a local `Dog` overrides a global `Dog`.
+- **Virtual Subclasses:** Classes registered through `ABC.register` do not appear in the MRO. A second pass with `issubclass()`
+  (local index first, then global) keeps them working; it is only reached when the MRO pass found nothing.
 - **Safety Guard:** Verifies `isinstance(value_type, type)` to prevent `TypeError` when evaluating `issubclass()`.
 """

@@ -12,7 +12,7 @@ def validate_key_is_from_globals(
     if key in RANDOMIZERS.get_users_keys():
 
         raise RandomizeError(
-            error_name="CANNOT DELETE GLOBAL RANDOMIZER LOCALLY",
+            error_name="RANDOMIZE_REGISTRY_DELETE_GLOBAL_ERROR",
             label="key",
             value=key,
             problem=f"The key '{key}' belongs to the global registry overrides and cannot be deleted from a local registry.",
@@ -39,4 +39,7 @@ _DESIGN_NOTES = """
 
 1. **Global Presence Check:** Evaluates whether the incoming `key` exists within the global singleton's user keys (`RANDOMIZERS.get_users_keys()`).
 2. **Structured Raising:** If found in global overrides, instantiates and raises a comprehensive `RandomizeError` wrapping a `KeyError` with clear instructions on managing global states.
+
+## Lazy Import
+- `RANDOMIZERS` is imported inside the function: the singleton is built from the registry classes that use this validation, so a top-level import would be circular.
 """

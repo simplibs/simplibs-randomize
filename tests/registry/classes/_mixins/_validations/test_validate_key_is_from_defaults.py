@@ -24,9 +24,7 @@ from simplibs.randomize.registry.RANDOMIZERS import RANDOMIZERS
         type("CustomType", (), {}),
     ],
 )
-def test_valid_key(subtests, valid_key) -> None:
-    """Test happy path for keys that do not belong to built-in defaults."""
-
+def test_valid_key(subtests: Any, valid_key: Any) -> None:
     assert_function_valid_input(
         subtests,
         validate_key_is_from_defaults,
@@ -44,9 +42,7 @@ default_keys = list(RANDOMIZERS.get_default_keys())
 test_default_key = default_keys[0] if default_keys else int
 
 
-def test_invalid_default_key(subtests) -> None:
-    """Test that trying to target a built-in default key raises RandomizeError."""
-
+def test_invalid_default_key(subtests: Any) -> None:
     assert_exception_function(
         subtests,
         validate_key_is_from_defaults,
@@ -54,7 +50,7 @@ def test_invalid_default_key(subtests) -> None:
         invalid_params=(test_default_key,),
         exception_type=RandomizeError,
 
-        error_name="CANNOT DELETE DEFAULT RANDOMIZER",
+        error_name="RANDOMIZE_REGISTRY_DELETE_DEFAULT_ERROR",
         label="key",
         value=test_default_key,
         problem=f"The key '{test_default_key}' belongs to built-in default randomizers and cannot be deleted.",

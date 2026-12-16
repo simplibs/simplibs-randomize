@@ -12,7 +12,7 @@ def validate_list_type_args_len(
         return
 
     raise RandomizeError(
-        error_name="INVALID TYPE ARGUMENTS",
+        error_name="RANDOMIZE_TYPE_ARGS_ERROR",
         label="list_type",
         value=list_type,
         problem="The list_type does not define exactly one type argument.",

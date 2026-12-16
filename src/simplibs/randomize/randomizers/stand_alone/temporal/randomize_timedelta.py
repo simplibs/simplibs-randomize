@@ -18,17 +18,14 @@ def randomize_timedelta(
     """
     Generates a random time duration/interval.
 
-    Parameters:
-        min_seconds (int, optional):
-            Minimum duration in seconds.
+    Args:
+        min_seconds: Minimum duration in seconds.
             Defaults to 0.
-        max_seconds (int, optional):
-            Maximum duration in seconds.
+        max_seconds: Maximum duration in seconds.
             Defaults to 2,592,000 (30 days).
 
     Returns:
-        timedelta:
-            Random timedelta instance between min_seconds and max_seconds.
+        Random timedelta instance between min_seconds and max_seconds.
     """
 
     # 1. Validations

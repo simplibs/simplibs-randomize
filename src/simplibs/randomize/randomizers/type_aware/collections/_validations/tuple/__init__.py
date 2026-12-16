@@ -1,5 +1,5 @@
 # Inners
-from .validate_tuple_type_args_not_empty import validate_tuple_type_args_not_empty
+from .validate_tuple_fixed_shape_has_no_lengths import validate_tuple_fixed_shape_has_no_lengths
 from .validate_tuple_type_origin import validate_tuple_type_origin
 
 
@@ -11,8 +11,8 @@ Provides specialized validation and exception-raising utilities for `randomize_t
 
 ## Exported Functions
 
-| Function                          | Description                                                                                     |
-| :-------------------------------- | :---------------------------------------------------------------------------------------------- |
-| `validate_tuple_type_args_not_empty`| Enforces that `tuple_type` defines at least one type argument.                                   |
-| `validate_tuple_type_origin`      | Enforces that `tuple_type` has `tuple` as its origin.                                           |
+| Function                                     | Description                                                                                          |
+| :------------------------------------------- | :--------------------------------------------------------------------------------------------------- |
+| `validate_tuple_fixed_shape_has_no_lengths`  | Enforces that `min_length` and `max_length` are unset for a fixed-shape tuple type.                  |
+| `validate_tuple_type_origin`                 | Enforces that `tuple_type` has `tuple` as its origin.                                                |
 """

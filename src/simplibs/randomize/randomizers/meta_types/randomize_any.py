@@ -1,65 +1,56 @@
 from typing import Any
 from random import choice
-# Inners
-from ._validations import validate_choices
+# Outers
+from .._validations import validate_item_type_has_randomizer
 
 
 def randomize_any(
     *choices: Any,
 ) -> Any:
     """
-    Generates a random value for the Any meta-type from candidate types or values.
+    Generates a random value for the Any meta-type from candidate types or example values.
 
     If no choices are provided, defaults to generating a string value.
 
-    Parameters:
-        *choices (Any):
-            Candidate data types or values to randomly choose from.
+    Args:
+        *choices: Candidate types (int, list[int], Color, ...) or example values (5, "x") to randomly choose from.
+            An example value is a pattern: randomize_any(5) generates a random int, not the number 5.
 
     Returns:
-        Any:
-            Randomly generated value based on one of the selected choices.
+        Randomly generated value based on one of the selected choices.
     """
-    from ...get_randomizer import get_randomizer
+    from ...randomize import randomize
 
     # 1. Validation
-    validate_choices(choices)
+    for item in choices:
+        validate_item_type_has_randomizer(item)
 
     # 2. Type selection
     selected_type = choice(choices) if choices else str
 
-    # 3. Randomizer
-    randomize = get_randomizer(selected_type)
-
-    # 4. Calculation
-    return randomize()
+    # 3. Calculation
+    return randomize(selected_type)
 
 
 _DESIGN_NOTES = """
 # randomize_any
 
 ## Conceptual Overview
-- Type: `typing.Any` (Meta-type Fallback).
-- Purpose: Serves as a dynamic fallback randomizer when type constraints are unconstrained 
-  or specified as `Any`.
-- Use Case: Used inside collection randomizers (e.g., heterogeneous lists or dictionaries), 
-  untyped data mocking, and dynamic payloads.
-
-## Purpose & Architecture
-`randomize_any` is a meta-type randomizer that resolves generic `Any` types into concrete 
-values by randomly selecting candidate types/keys and dispatching them to `get_randomizer`.
+- Type: `Any` (meta-type) with optional candidate choices.
+- Purpose: Generates a value of one randomly chosen candidate, or a string when no candidates are given.
+- Use Case: Used for generating mock values of an unspecified type and for picking between several types.
 
 ## Design & Implementation Details
-- Default Behavior: When `choices` is empty, defaults to selecting `str` as the target type.
-- Choice Engine: Uses `random.choice` to pick a candidate type from `choices`.
-- Context-Aware Validation: Automatically validates all candidate choices against the currently 
-  active registry scope (via `get_current_registry()`) to ensure every passed type is resolvable.
-- Dispatch Mechanism: Looks up the selected type's registered generator function via 
-  `get_randomizer` and invokes it with default arguments.
+- Choice Check: `validate_item_type_has_randomizer` runs for every choice, so any type or value that
+  `randomize()` can handle is accepted: plain types, parameterized generics (`list[int]`), Union types, subclasses
+  and example values. Failures use the same `RANDOMIZE_RESOLVE_NOT_FOUND_ERROR` error as `randomize()`. The earlier check required
+  the exact key to be present in the registry, which rejected generics and instances.
+- Example Values: A choice that is an instance works as a pattern, exactly as in `randomize(5)`: its type decides
+  what is generated. `randomize_any(5)` returns a random `int`, never `5`.
+- Item Generation: The selected choice is produced by `randomize(selected)`, so type arguments of generics are kept.
+- Lazy Import: `randomize` is imported inside the function (circular dependency through the registry).
 
 ## Default Values & Edge Cases
-- Default: `choices = ()` (falls back to `str`).
-- Empty Choices: Always generates a random `str`.
-- Unregistered Types: Passing choices that are missing from the active registry scope (global or local) 
-  triggers an immediate `RandomizeError` with a detailed troubleshooting guide.
+- No choices: Generates a `str`.
+- `Any` as a choice: Delegates back to `randomize_any()` without choices, which generates a `str`.
 """

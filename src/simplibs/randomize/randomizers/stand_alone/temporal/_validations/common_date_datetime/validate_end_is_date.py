@@ -16,7 +16,7 @@ def validate_end_is_date(
         return
 
     raise RandomizeError(
-        error_name="INVALID PARAMETER TYPE",
+        error_name="RANDOMIZE_PARAM_TYPE_ERROR",
         label="end",
         value=end,
         problem=f"Expected a {type_name} instance, but received {type(end).__name__}.",
